@@ -16,6 +16,7 @@ const golive = require('./golive');
 const discord = require('./discord');
 const stream = require('./stream');
 const follows = require('./stream/follows');
+const history = require('./history');
 const { checkToken: checkFacebookToken } = require('./connectors/facebook');
 const { isSea, fetchJson, log, DATA_DIR } = require('./util');
 const pkg = require('../package.json');
@@ -342,6 +343,12 @@ function createServer(manager, { onQuit }) {
           try { stream.auth.setApp(String(body.platform), body); } catch (e) { return send(res, 400, { error: e.message }); }
           const v = stream.view(); broadcast({ op: 'stream', stream: v }); return send(res, 200, v);
         }
+        // stream history: the viewer card, and forgetting everything
+        if (p === '/api/history/viewer' && req.method === 'GET') {
+          const v = history.viewer(String(url.searchParams.get('platform') || '').slice(0, 20), String(url.searchParams.get('id') || '').slice(0, 120));
+          return v ? send(res, 200, v) : send(res, 404, { error: 'Mergio hasn’t seen this person yet.' });
+        }
+        if (p === '/api/history/forget' && req.method === 'POST') { history.forget(); return send(res, 200, { ok: true }); }
         if (p === '/api/followers/refresh' && req.method === 'POST') { followers.refresh(body.force !== false); return send(res, 200, { ok: true }); }
         if (p === '/api/clear' && req.method === 'POST') {
           // keep: messages that stay on the overlay while everything else is cleared
@@ -503,6 +510,8 @@ function createServer(manager, { onQuit }) {
   stream.start(manager, { onChange: view => broadcast({ op: 'stream', stream: view }) });
   // Twitch follows and YouTube subscribers, for channels signed in on the Stream info page
   follows.start(manager);
+  // who chatted, gifted and followed: per stream and across streams
+  history.start(manager);
 
   return server;
 }

@@ -14,6 +14,8 @@ const MASK = '•'.repeat(12);
 // The go-live post. {others} is the "Also live on" list; a line whose placeholders are all empty is left out.
 const GOLIVE_MESSAGE = '{mention} 🚨\n\n🔴 {name} is now LIVE!\n\n🎬 {title}\n{link}\n\n{others}';
 // The caption under a status picture (and the text the share buttons send): every stream's link, no ping.
+// The recap posted to Discord after a stream. A line whose fill-ins are all empty is left out.
+const RECAP_MESSAGE = '🎬 Thanks for {duration} of stream!\n💬 {messages} messages from {chatters} people · 👀 peak {peak} watching\n🏆 Top chatters: {topChatters}\n🎁 Top gifters: {topGifters}\n❤️ {followers} new followers\n💎 Biggest gift: {biggest}';
 const GOLIVE_CAPTION = '🔴 {name} is LIVE now!\n\n🎬 {title}\n\n{all}';
 
 /** Every overlay/app option with its default. The dashboard renders its form from SCHEMA (public/dashboard). */
@@ -172,6 +174,18 @@ const DEFAULTS = {
     statusTitle: true,          // the stream title on the status picture
     statusHandles: true,        // each platform's channel name next to its logo
   },
+  history: {
+    enabled: true,              // keep who chatted, gifted and followed on this computer (recap, credits, badges, viewer card)
+    firstBadge: true,           // "FIRST TIME" on someone's first message ever
+    regularBadge: true,         // "10th stream" on a regular's first message of a stream
+    regularFrom: 3,             // from which stream someone counts as a regular
+    recapDiscord: false,        // post the recap to your go-live Discord channels when a stream ends
+    recapMessage: RECAP_MESSAGE,
+    creditsTitle: 'Thanks for watching!',
+    creditsSpeed: 1,            // the credits roll's speed
+    creditsChatters: true, creditsGifters: true, creditsFollowers: true, creditsSubs: true,
+    creditsLoop: false,         // start again at the end (off = stays on the last screen)
+  },
   advanced: { configVersion: 3, port: 8787, openDashboardOnStart: true, tiktokSignApiKey: '', facebookAccessToken: '', youtubeApiKey: '', welcomeSeen: false, overlaySeen: false, styleSeen: false },
   sources: [],
   templates: { chat: [null, null, null], alerts: [null, null, null], viewers: [null, null, null], followers: [null, null, null] },
@@ -224,6 +238,7 @@ const RANGES = {
     goalTiktok: [0, 1e9, true], goalFacebook: [0, 1e9, true], goalTotal: [0, 1e9, true] },
   tiktok: { minGiftDiamonds: [0, 100000, true] },
   golive: { delay: [0, 600, true] },
+  history: { regularFrom: [2, 100, true], creditsSpeed: [0.3, 4] },
 };
 const SOUND_TYPES = ['chime', 'coin', 'levelup', 'arcade', 'soft', 'fanfare', 'sparkle'];
 const CHOICES = {
@@ -281,6 +296,9 @@ function validate(s, prev = DEFAULTS) {
   g.statusHeadline = plain(g.statusHeadline, 30) || 'LIVE NOW';
   g.message = g.message.replace(/\r\n?/g, '\n').slice(0, GOLIVE_MAX);
   if (!g.message.trim()) g.message = GOLIVE_MESSAGE;
+  s.history.recapMessage = s.history.recapMessage.replace(/\r\n?/g, '\n').slice(0, GOLIVE_MAX);
+  if (!s.history.recapMessage.trim()) s.history.recapMessage = RECAP_MESSAGE;
+  s.history.creditsTitle = plain(s.history.creditsTitle, 80);
   g.caption = g.caption.replace(/\r\n?/g, '\n').slice(0, GOLIVE_MAX);
   if (!g.caption.trim()) g.caption = GOLIVE_CAPTION;
   return s;
@@ -433,4 +451,4 @@ function panelView(s = current) {
   return out;
 }
 
-module.exports = { DEFAULTS, FILE, MASK, GOLIVE_MESSAGE, GOLIVE_CAPTION, get, update, reset, save, template, publicView, panelView };
+module.exports = { DEFAULTS, FILE, MASK, GOLIVE_MESSAGE, GOLIVE_CAPTION, RECAP_MESSAGE, get, update, reset, save, template, publicView, panelView };
