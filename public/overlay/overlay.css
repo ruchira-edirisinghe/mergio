@@ -238,3 +238,8 @@ body.align-right .pin-box { align-items: flex-end; }
 /* a repeated message (chat filters): x3 */
 .rep { display: inline-block; margin-left: .4em; padding: 0 .45em; border-radius: 99px; font-size: .78em; font-weight: 800; background: rgba(255, 255, 255, .14); vertical-align: middle; }
 .rep.bump { animation: bump .45s cubic-bezier(.34, 1.56, .64, 1); }
+/* a translated message: the translation under the original */
+.tr { display: block; margin-top: .25em; font-size: .86em; font-style: italic; opacity: .82; }
+.tr svg { width: .95em; height: .95em; margin-right: .35em; vertical-align: -.12em; fill: none; stroke: currentColor; stroke-width: 2; opacity: .8; }
+.tr-in { animation: tr-in .4s ease; }
+@keyframes tr-in { from { opacity: 0; transform: translateY(-3px); } }
