@@ -612,6 +612,39 @@
   function setPin(m, animate = true) { pinned = m && m.id ? m : null; renderPin(animate); }
 
   /* ---------------- connection ---------------- */
+  /* ---------------- read chat aloud: one message at a time, the voice made by Mergio (src/chattts.js picks them) ---------------- */
+  const readQueue = [], readDone = new Set();
+  let reading = false;
+  function readChat(m) {
+    const T = S?.chatTts;
+    if (!T?.enabled || !m.flags?.speak || isPreview || params.get('tts') === '0' || readDone.has(m.id)) return;
+    readDone.add(m.id);
+    if (readDone.size > 300) readDone.delete(readDone.values().next().value);
+    readQueue.push(m.id);
+    while (readQueue.length > 6) readQueue.shift(); // a busy chat: skip the oldest rather than fall behind
+    if (!reading) nextRead();
+  }
+  async function nextRead() {
+    const id = readQueue.shift();
+    if (!id) { reading = false; return; }
+    reading = true;
+    const done = () => setTimeout(nextRead, 400);
+    try {
+      const r = await fetch(`/api/tts/chat?id=${encodeURIComponent(id)}`);
+      const vol = Math.min(1, Math.max(0, Number(S.chatTts.volume) || 0));
+      if (r.status === 200) {
+        const url = URL.createObjectURL(await r.blob()), a = new Audio(url);
+        a.volume = vol;
+        a.onended = a.onerror = () => { URL.revokeObjectURL(url); done(); };
+        await a.play().catch(() => { URL.revokeObjectURL(url); done(); });
+      } else if (r.status === 503 && window.speechSynthesis) {
+        const u = new SpeechSynthesisUtterance((await r.json()).text);
+        u.volume = vol; u.onend = u.onerror = done;
+        speechSynthesis.speak(u);
+      } else done();
+    } catch { done(); }
+  }
+
   let retry = 0, lastSources = [];
   function connect() {
     const ws = new WebSocket(`${location.protocol === 'https:' ? 'wss' : 'ws'}://${location.host}/ws?client=${isPreview ? 'preview' : 'overlay'}${window.obsstudio ? '&obs=1' : ''}`);
@@ -629,7 +662,7 @@
         case 'settings': applySettings(d.settings); setSources(lastSources); renderPin(false); break;
         case 'pin': setPin(d.msg); break;
         case 'sources': lastSources = d.sources; setSources(d.sources); break;
-        case 'msg': remember(d.msg); show(d.msg); break;
+        case 'msg': remember(d.msg); show(d.msg); readChat(d.msg); break;
         case 'delete': onDelete(d); break;
         case 'clear': history = Array.isArray(d.keep) ? history.filter(m => d.keep.includes(m.id)) : []; rerender(); break;
       }
