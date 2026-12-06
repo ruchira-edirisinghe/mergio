@@ -212,6 +212,16 @@
     return span;
   }
 
+  /** "FIRST TIME" on someone's first message ever, "10th stream" on a regular's first message of a stream. */
+  const ordinal = n => `${n}${(n % 100 >= 11 && n % 100 <= 13) ? 'th' : ['th', 'st', 'nd', 'rd'][n % 10] || 'th'}`;
+  function visitTag(m) {
+    const v = m.flags?.visit, H = S.history;
+    if (!v || !H?.enabled) return null;
+    if (v.first && H.firstBadge) { const t = h('span', 'visit-tag first'); t.appendChild(mergioIcon('sparkle')); t.appendChild(document.createTextNode('FIRST TIME')); return t; }
+    if (v.streams && H.regularBadge) { const t = h('span', 'visit-tag regular'); t.appendChild(mergioIcon('star')); t.appendChild(document.createTextNode(`${ordinal(v.streams)} stream`)); return t; }
+    return null;
+  }
+
   function head(m) {
     const a = S.appearance, hd = h('span', 'head');
     if (a.showTimestamps) hd.appendChild(h('span', 'time', fmtTime(m.time)));
@@ -220,6 +230,7 @@
     if (m.flags?.shared && S.twitch.sharedChat === 'highlight') hd.appendChild(h('span', 'shared-tag', 'SHARED'));
     if (a.showUsername) hd.appendChild(nameEl(m));
     const p = pronounsEl(m); if (p) hd.appendChild(p);
+    const v = visitTag(m); if (v) hd.appendChild(v);
     return hd;
   }
 
