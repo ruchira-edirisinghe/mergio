@@ -98,6 +98,17 @@
       ['translate', { key: 'overlay', icon: 'monitor', label: 'Show translations on the chat overlay', hint: 'And in the phone app', type: 'toggle', when: s => s.translate.enabled, keywords: 'translate overlay' }],
       ['translate', { key: 'singlish', icon: 'smile', help: 'Romanised Sinhala like "oyata kohomada" is first turned into Sinhala letters, then translated. Slang can come out odd, so these are marked as a guess.', label: 'Read Singlish', hint: 'Romanised Sinhala, as a best guess', type: 'toggle', when: s => s.translate.enabled, keywords: 'singlish sinhala romanised' }],
     ] },
+    { id: 'readchat', icon: 'volume', title: 'Read chat aloud', sub: 'A voice reads chosen messages on stream', items: [
+      ['chatTts', { key: 'enabled', icon: 'volume', help: 'The chat overlay reads messages aloud with the voice from Alerts → Read aloud, so OBS records it. If the chat overlay is in more than one scene, add ?tts=0 to the link of the others so it isn’t read twice.', label: 'Read chat aloud', hint: 'From the chat overlay in OBS', type: 'toggle', keywords: 'tts read aloud voice speak say' }],
+      ['chatTts', { key: 'who', icon: 'user', label: 'Read', type: 'select', dropdown: true, options: [['command', 'Messages with the command'], ['supporters', 'Everything from supporters'], ['everyone', 'Every message']], when: s => s.chatTts.enabled, keywords: 'tts who gifters supporters' }],
+      ['chatTts', { key: 'command', icon: 'terminal', label: 'Command', hint: 'Viewers type this, then their message', type: 'text', placeholder: '!say', when: s => s.chatTts.enabled && s.chatTts.who === 'command', keywords: 'tts say command' }],
+      ['chatTts', { key: 'minLength', icon: 'type', label: 'Skip messages shorter than', type: 'range', min: 0, max: 30, unit: ' letters', when: s => s.chatTts.enabled, keywords: 'tts minimum length' }],
+      ['chatTts', { key: 'maxLength', icon: 'size', label: 'Cut messages after', type: 'range', min: 20, max: 300, step: 10, unit: ' letters', when: s => s.chatTts.enabled, keywords: 'tts maximum length' }],
+      ['chatTts', { key: 'cooldown', icon: 'timer', label: 'Read the same person at most every', type: 'range', min: 0, max: 120, step: 5, unit: 's', when: s => s.chatTts.enabled, keywords: 'tts cooldown spam' }],
+      ['chatTts', { key: 'sayName', icon: 'at', label: 'Say who wrote it', hint: '“Ann says: …”', type: 'toggle', when: s => s.chatTts.enabled, keywords: 'tts name' }],
+      ['chatTts', { key: 'skipLinks', icon: 'link', label: 'Leave out links', type: 'toggle', when: s => s.chatTts.enabled, keywords: 'tts links' }],
+      ['chatTts', { key: 'volume', icon: 'volume', label: 'Volume', type: 'range', min: 0, max: 1, step: 0.05, unit: '%', when: s => s.chatTts.enabled, keywords: 'tts volume' }],
+    ] },
     { id: 'mentions', icon: 'at', title: 'Mentions & fun', sub: 'Highlight your name, and a little fun', items: [
       [G, { key: 'highlightMentions', icon: 'at', help: 'Messages that say your name get a glow so you notice them.', label: 'Highlight messages that mention me', hint: 'Your channel names are included automatically', type: 'toggle' }],
       [G, { key: 'mentionNames', icon: 'tag', label: 'Other names to highlight', hint: 'Separated by commas', type: 'text', wide: true, placeholder: 'nickname, team name', when: s => s.general.highlightMentions }],
