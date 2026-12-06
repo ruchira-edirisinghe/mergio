@@ -4,6 +4,7 @@ import { Info } from './sections/Info';
 import { WorksWith } from './sections/WorksWith';
 import { Local } from './sections/Local';
 import { Phone } from './sections/Phone';
+import { Show } from './sections/Show';
 import { Modes } from './sections/Modes';
 import { Steps } from './sections/Steps';
 import { Faq, Features } from './sections/More';
@@ -20,6 +21,7 @@ export default function App() {
       <main>
         <Info />
         <WorksWith />
+        <Show />
         <Local />
         <Phone />
         <Modes />
