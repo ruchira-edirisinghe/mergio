@@ -25,6 +25,7 @@ const qna = require('./qna');
 const poll = require('./poll');
 const giveaway = require('./giveaway');
 const media = require('./media');
+const obsws = require('./obsws');
 const { checkToken: checkFacebookToken } = require('./connectors/facebook');
 const { isSea, fetchJson, log, DATA_DIR } = require('./util');
 const pkg = require('../package.json');
@@ -247,6 +248,7 @@ function createServer(manager, { onQuit }) {
           if (next.advanced.tiktokSignApiKey !== before.advanced.tiktokSignApiKey) manager.reconnectPlatform('tiktok');
           if (next.advanced.facebookAccessToken !== before.advanced.facebookAccessToken) manager.reconnectPlatform('facebook');
           follows.refresh();
+          obsws.onSettings(); // OBS actions: reconnect when the address, password or switch changed
           if (next.advanced.youtubeApiKey !== before.advanced.youtubeApiKey || (next.followers.enabled && !before.followers.enabled)) followers.refresh();
           return send(res, 200, state());
         }
@@ -471,6 +473,15 @@ function createServer(manager, { onQuit }) {
         if (p === '/api/giveaway/hide' && req.method === 'POST') return send(res, 200, giveaway.hide());
         if (p === '/api/giveaway/show' && req.method === 'POST') return send(res, 200, giveaway.show());
         if (p === '/api/giveaway/clear' && req.method === 'POST') return send(res, 200, giveaway.clear());
+        // OBS actions over obs-websocket: the connection, OBS's scenes and sources for the rules, and a test run
+        if (p === '/api/obs/ws' && req.method === 'GET') return send(res, 200, obsws.status());
+        if (p === '/api/obs/ws/connect' && req.method === 'POST') { obsws.connect(); return send(res, 200, obsws.status()); }
+        if (p === '/api/obs/ws/lists' && req.method === 'GET') { try { return send(res, 200, await obsws.lists()); } catch (e) { return send(res, 400, { error: e.message }); } }
+        if (p === '/api/obs/ws/test' && req.method === 'POST') {
+          const r = settings.get().obsActions.rules.find(x => x.id === String(body.id || ''));
+          if (!r) return send(res, 404, { error: 'No such rule. Wait a moment for it to save.' });
+          try { await obsws.perform(r); return send(res, 200, { ok: true }); } catch (e) { return send(res, 400, { error: e.message }); }
+        }
         if (p === '/api/obs/docks' && req.method === 'GET') return send(res, 200, await obsdocks.status(settings.get().advanced.port));
         if (p === '/api/obs/docks' && req.method === 'POST') {
           // OBS open: Mergio waits and adds the docks the moment it closes, then tells the panel
@@ -630,6 +641,9 @@ function createServer(manager, { onQuit }) {
   recap.start();
   // auto-translate (when it's on) adds translations to messages and sends them again
   translate.start(manager);
+  // gifts and alerts that fit a rule switch scenes or show sources in OBS
+  obsws.events.on('change', view => broadcast({ op: 'obsws', obsws: view }));
+  obsws.start(manager);
 
   return server;
 }
