@@ -17,6 +17,7 @@ const discord = require('./discord');
 const stream = require('./stream');
 const follows = require('./stream/follows');
 const history = require('./history');
+const recap = require('./recap');
 const { checkToken: checkFacebookToken } = require('./connectors/facebook');
 const { isSea, fetchJson, log, DATA_DIR } = require('./util');
 const pkg = require('../package.json');
@@ -137,7 +138,7 @@ function pageHeaders(file, host) {
   ];
   // The control panel can't be shown inside another website (so nobody can trick you into clicking its buttons).
   // The overlays only show chat and numbers, so other tools (and the panel's previews) may still embed them.
-  const panel = !/^(overlay|alerts|viewers|followers)\//.test(file);
+  const panel = !/^(overlay|alerts|viewers|followers|credits)\//.test(file);
   if (!panel) return { 'Content-Security-Policy': csp.join('; ') };
   // The OBS docks have buttons (hide, replay): only Mergio's own pages may show them inside a frame.
   if (file.startsWith('dock/')) { csp.push("frame-ancestors 'self'"); return { 'Content-Security-Policy': csp.join('; '), 'X-Frame-Options': 'SAMEORIGIN' }; }
@@ -348,6 +349,34 @@ function createServer(manager, { onQuit }) {
           const v = history.viewer(String(url.searchParams.get('platform') || '').slice(0, 20), String(url.searchParams.get('id') || '').slice(0, 120));
           return v ? send(res, 200, v) : send(res, 404, { error: 'Mergio hasn’t seen this person yet.' });
         }
+        // the recap: this (or the last) stream, past streams, CSV, ending a stream by hand, posting to Discord
+        if (p === '/api/history' && req.method === 'GET') {
+          const id = url.searchParams.get('id');
+          const s = id ? history.get(id) : history.latest();
+          return send(res, 200, { stream: s, text: s ? recap.textFor(s) : '', streams: history.list() });
+        }
+        if (p === '/api/history/csv' && req.method === 'GET') {
+          const id = url.searchParams.get('id');
+          const s = id ? history.get(id) : history.latest();
+          if (!s) return send(res, 404, { error: 'No stream yet.' });
+          return send(res, 200, '\ufeff' + history.csv(s), 'text/csv; charset=utf-8', { 'Content-Disposition': `attachment; filename="mergio-recap-${s.id}.csv"` });
+        }
+        if (p === '/api/history/end' && req.method === 'POST') {
+          const done = history.maybeEnd(true);
+          return done ? send(res, 200, { ok: true, id: done.id }) : send(res, 400, { error: 'No stream going on.' });
+        }
+        if (p === '/api/recap/post' && req.method === 'POST') {
+          const s = body.id ? history.get(String(body.id)) : history.latest();
+          if (!s) return send(res, 404, { error: 'No stream yet.' });
+          try { return send(res, 200, { results: await recap.post(s) }); } catch (e) { return send(res, 400, { error: e.message }); }
+        }
+        // the credits roll overlay: the stream's names and its own settings, nothing else
+        if (p === '/api/credits' && req.method === 'GET') {
+          const s = history.latest();
+          const H = settings.get().history;
+          return send(res, 200, { settings: { title: H.creditsTitle, speed: H.creditsSpeed, chatters: H.creditsChatters, gifters: H.creditsGifters, followers: H.creditsFollowers, subs: H.creditsSubs, loop: H.creditsLoop },
+            stream: s && { duration: recap.duration(s.duration), messages: s.messages, chatters: s.chatters, gifters: s.gifters, followers: s.followers, subs: s.subs } });
+        }
         if (p === '/api/history/forget' && req.method === 'POST') { history.forget(); return send(res, 200, { ok: true }); }
         if (p === '/api/followers/refresh' && req.method === 'POST') { followers.refresh(body.force !== false); return send(res, 200, { ok: true }); }
         if (p === '/api/clear' && req.method === 'POST') {
@@ -441,6 +470,7 @@ function createServer(manager, { onQuit }) {
         : p === '/alerts' || p === '/alerts/' ? 'alerts/index.html'
         : p === '/viewers' || p === '/viewers/' ? 'viewers/index.html'
         : p === '/followers' || p === '/followers/' ? 'followers/index.html'
+        : p === '/credits' || p === '/credits/' ? 'credits/index.html'
         : /^\/dock\/(chat|gifts|viewers)\/?$/.test(p) ? 'dock/index.html' // the OBS docks are one page that reads its name from the link
         : p === '/phone' || p === '/phone/' ? 'phone/index.html' // the Android app's screens
         : p === '/manifest.webmanifest' ? 'dashboard/manifest.webmanifest'
@@ -512,6 +542,7 @@ function createServer(manager, { onQuit }) {
   follows.start(manager);
   // who chatted, gifted and followed: per stream and across streams
   history.start(manager);
+  recap.start();
 
   return server;
 }
