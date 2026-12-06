@@ -47,6 +47,54 @@
     },
   };
 
+  WIDGETS.poll = {
+    pos: () => S.polls?.position || 'top',
+    sig: d => `${d.id}|${d.ended}`,
+    render(d) {
+      const P = S.polls || {};
+      const el = h('section', `w poll ${d.ended ? 'ended' : ''}`);
+      el.style.setProperty('--accent', P.accent || '#22d3ee');
+      el.style.setProperty('--size', P.size || 1);
+      const head = h('div', 'p-head');
+      const label = h('div', 'p-label');
+      label.append(C.icon('bar', 'p-ic'), h('span', null, d.ended ? 'Results' : 'Poll'));
+      head.append(label, h('span', 'p-time'));
+      el.append(head, d.question ? h('h2', 'p-q', d.question) : '');
+      const list = h('div', 'p-opts');
+      d.options.forEach((o, i) => {
+        const row = h('div', 'p-opt');
+        row.dataset.i = i;
+        const bar = h('div', 'p-bar');
+        const line = h('div', 'p-line');
+        line.append(h('span', 'p-num', String(i + 1)), h('span', 'p-text', o.text), h('span', 'p-pct'));
+        row.append(bar, line);
+        list.append(row);
+      });
+      const foot = h('div', 'p-foot');
+      foot.append(h('span', 'p-total'), h('span', 'p-how', d.ended ? '' : `Type ${d.options.map((_, i) => i + 1).join(', ')} in chat to vote`));
+      el.append(list, foot);
+      this.update(el, d);
+      return el;
+    },
+    update(el, d) {
+      const P = S.polls || {};
+      const tot = d.total || 0;
+      el.querySelectorAll('.p-opt').forEach(row => {
+        const o = d.options[row.dataset.i];
+        const pct = tot ? Math.round(o.votes / tot * 100) : 0;
+        row.querySelector('.p-bar').style.width = `${pct}%`;
+        row.querySelector('.p-pct').textContent = P.showCounts !== false ? `${pct}% · ${o.votes}` : `${pct}%`;
+        row.classList.toggle('win', d.ended && d.winners.includes(Number(row.dataset.i)));
+      });
+      el.querySelector('.p-total').textContent = `${tot.toLocaleString()} vote${tot === 1 ? '' : 's'}`;
+      clearInterval(el._tick);
+      const t = el.querySelector('.p-time');
+      const tick = () => { const s = Math.max(0, Math.ceil((d.endsAt - Date.now()) / 1000)); t.textContent = d.ended ? 'Ended' : d.endsAt ? `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}` : ''; };
+      tick();
+      if (!d.ended && d.endsAt) el._tick = setInterval(tick, 500);
+    },
+  };
+
   function draw() {
     if (!S) return;
     const want = demo || (preview && !Object.keys(state).length) ? sample() : state;
@@ -70,7 +118,7 @@
   }
 
   function sample() {
-    return { qna: { id: 'demo', at: 1, platform: 'youtube', user: { name: 'PixelPanda', avatar: '' }, text: 'What game are you playing next week, and will you stream it on Kick too?' } };
+    return { poll: { id: 'demo', question: 'Which game next stream?', options: [{ text: 'GTA VI', votes: 48 }, { text: 'Minecraft', votes: 27 }, { text: 'Valorant', votes: 15 }], total: 90, endsAt: Date.now() + 42000, ended: false, winners: [] }, qna: { id: 'demo', at: 1, platform: 'youtube', user: { name: 'PixelPanda', avatar: '' }, text: 'What game are you playing next week, and will you stream it on Kick too?' } };
   }
 
   function connect() {
