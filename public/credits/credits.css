@@ -1,0 +1,15 @@
+/* Mergio credits roll: a movie-style end screen over a transparent (or ?bg=1 dark) background. */
+html, body { margin: 0; height: 100%; overflow: hidden; background: transparent; color: #fff; font: 500 28px/1.4 Inter, 'Segoe UI', system-ui, sans-serif; }
+body.bg { background: radial-gradient(ellipse at 50% 30%, #1d1633 0%, #08070d 70%); }
+#stage { position: absolute; inset: 0; overflow: hidden; -webkit-mask-image: linear-gradient(transparent 0, #000 12%, #000 88%, transparent 100%); mask-image: linear-gradient(transparent 0, #000 12%, #000 88%, transparent 100%); }
+#roll { position: absolute; left: 0; right: 0; top: 100%; text-align: center; will-change: transform; padding: 0 6vw; }
+.title { font: 800 2.3em/1.1 'Playfair Display', Georgia, serif; letter-spacing: .01em; margin-bottom: .3em; text-shadow: 0 4px 30px rgba(0,0,0,.6); }
+.sub { color: #c9c3e6; font-size: .8em; letter-spacing: .3em; text-transform: uppercase; margin-bottom: 2.4em; }
+.sec { margin: 0 0 2.2em; }
+.sec h2 { margin: 0 0 .8em; font: 700 .72em/1 Inter, sans-serif; letter-spacing: .38em; text-transform: uppercase; color: #ffd36e; }
+.names { display: grid; grid-template-columns: repeat(auto-fit, minmax(9em, 1fr)); gap: .35em 1.4em; max-width: 28em; margin: 0 auto; }
+.names.one { grid-template-columns: 1fr; }
+.n { display: inline-flex; align-items: center; justify-content: center; gap: .35em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-shadow: 0 2px 12px rgba(0,0,0,.7); }
+.n svg { width: .8em; height: .8em; flex: none; opacity: .85; }
+.end { margin-top: 3em; font: 800 1.5em/1.2 'Playfair Display', Georgia, serif; }
+.empty { position: absolute; inset: 0; display: grid; place-items: center; color: #b9b6cc; font-size: .8em; }
