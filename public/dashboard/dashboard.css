@@ -1479,3 +1479,5 @@ dialog.vc { width: min(520px, calc(100vw - 32px)); }
 .rc-frame { width: 100%; aspect-ratio: 16 / 9; border: 1px solid var(--line); border-radius: 12px; background: #000; }
 .rc-url { padding: 6px 10px; border-radius: 8px; background: #0d0d14; border: 1px solid var(--line-2); font-size: 12.5px; }
 @media (max-width: 900px) { .rc-credits { grid-template-columns: minmax(0, 1fr); } }
+/* a repeated message (chat filters): x3 */
+.rep { display: inline-block; margin-left: .4em; padding: 0 .45em; border-radius: 99px; font-size: .78em; font-weight: 800; background: rgba(255, 255, 255, .14); vertical-align: middle; }

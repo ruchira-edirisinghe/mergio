@@ -64,6 +64,7 @@
       if (u) t.append(h('img', { class: 'em', src: u, alt: p.name, title: p.name, referrerpolicy: 'no-referrer' }));
       else t.append(p.text || p.name || '');
     }
+    if (m.flags?.repeat > 1) t.append(h('span', { class: 'rep', text: ` \u00d7${m.flags.repeat}` }));
     return t;
   }
   const evText = ev => {
@@ -101,6 +102,7 @@
     if (m.type === 'like' && g.showLikes === false) return false;
     if (m.platform === 'tiktok' && m.type === 'gift' && (m.event?.diamonds || 0) < (sec.minGiftDiamonds || 0)) return false;
     if (m.platform === 'twitch' && m.flags?.shared && sec.sharedChat === 'hide') return false;
+    if (m.flags?.filtered) return false;
     const who = [m.user.name, m.user.login].map(x => String(x || '').toLowerCase());
     if (list(g.ignoreChatters).some(n => who.includes(n))) return false;
     const text = plainText(m);

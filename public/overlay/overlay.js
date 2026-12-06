@@ -150,6 +150,7 @@
     if (m.type === 'join' && S.general.showJoins === false) return false;
     if (m.type === 'like' && S.general.showLikes === false) return false;
     if (S.alerts?.placement === 'overlay' && isAlert(m)) return false; // shown on the alerts overlay instead
+    if (m.flags?.filtered) return false; // caught by a chat filter (shows greyed out in the control panel only)
     if (m.platform === 'tiktok' && m.type === 'gift' && (m.event?.diamonds || 0) < (sec.minGiftDiamonds || 0)) return false;
     if (m.platform === 'twitch' && m.flags?.shared && sec.sharedChat === 'hide') return false;
     const g = S.general;
@@ -268,6 +269,7 @@
         } else bd.appendChild(document.createTextNode(text));
       }
     }
+    if (m.flags?.repeat > 1) bd.appendChild(h('span', 'rep', `\u00d7${m.flags.repeat}`));
     return bd;
   }
 
@@ -516,6 +518,15 @@
     const card = el.querySelector('.card');
     if (card) card.classList.toggle('live-combo', !!m.event?.live);
     if (el.classList.contains('alert-line')) el.classList.toggle('live-combo', !!m.event?.live);
+    if (m.flags?.repeat > 1) { // the same message again: its counter goes up
+      const bd = el.matches('.body') ? el : el.querySelector('.body');
+      if (bd) {
+        let rep = bd.querySelector(':scope > .rep');
+        if (!rep) rep = bd.appendChild(h('span', 'rep'));
+        rep.textContent = `\u00d7${m.flags.repeat}`;
+        rep.classList.remove('bump'); void rep.offsetWidth; rep.classList.add('bump');
+      }
+    }
     if (hideAfter()) scheduleHide(el, hideAfter() * 2);
   }
 
