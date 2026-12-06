@@ -49,7 +49,7 @@ async function callback(params) {
   if (params.get('error')) throw new Error(params.get('error') === 'access_denied' ? 'You pressed Cancel, so Mergio isn’t signed in to YouTube.' : `Google said: ${params.get('error')}`);
   const { clientId, clientSecret } = auth.app('youtube');
   const t = await request(GOOGLE_TOKEN, { method: 'POST', body: { form: { code: params.get('code'), client_id: clientId, client_secret: clientSecret || undefined, redirect_uri: p.redirect, grant_type: 'authorization_code', code_verifier: p.verifier } } });
-  if (!String(t.scope || '').split(' ').includes(SCOPE)) throw new Error('Mergio needs the “Manage your YouTube account” permission to change your stream. Sign in again and tick it.');
+  if (!new Set(String(t.scope || '').split(/\s+/)).has(SCOPE)) // granted scopes, one exact match throw new Error('Mergio needs the “Manage your YouTube account” permission to change your stream. Sign in again and tick it.');
   const user = await me(t.access_token);
   auth.saveAccount('youtube', { access: t.access_token, refresh: t.refresh_token, expiresIn: t.expires_in, scope: t.scope, user });
   log('stream', `signed in to YouTube as ${user.name}`);
