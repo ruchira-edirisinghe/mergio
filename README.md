@@ -54,13 +54,13 @@ Multistreaming means your viewers chat in five places. Mergio reads all of them 
 
 | Platform | Chat | Alerts | Viewers | Followers | Needs a key? |
 |---|:---:|---|:---:|:---:|---|
-| **YouTube** | ✅ | Super Chats, Super Stickers, members, milestones, gifted memberships | ✅ | ✅ | No |
-| **Twitch** | ✅ | Bits, subs, gift subs, raids, Hype Chats, announcements, Power-ups, watch streaks | ✅ | ✅ | No |
+| **YouTube** | ✅ | Super Chats, Super Stickers, members, milestones, gifted memberships, new subscribers* | ✅ | ✅ | No |
+| **Twitch** | ✅ | Bits, subs, gift subs, raids, Hype Chats, announcements, Power-ups, watch streaks, follows* | ✅ | ✅ | No |
 | **Kick** | ✅ | Follows, subs, gifted subs, KICKs gifts, hosts, rewards | ✅ | ✅ | No |
 | **TikTok** | ✅ | Gifts, follows, subscriptions, joins, likes, shares | ✅ | ✅ | No (an optional free key raises limits) |
 | **Facebook** | ✅ | Comments | ✅ | ✅ | A free Page token ([how](docs/facebook.md)) |
 
-<sub>* Only Facebook needs a key. Twitch only shares new followers with logged-in apps, so Twitch follow alerts aren't available.</sub>
+<sub>* Only Facebook needs a key. Twitch follows and YouTube subscribers need you signed in on **Stream info** (Twitch and YouTube only share them with signed-in apps). YouTube only lists people whose subscriptions are public, and Mergio looks once a minute while your YouTube chat is live.</sub>
 
 ## Complete guide
 
