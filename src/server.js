@@ -18,6 +18,8 @@ const stream = require('./stream');
 const follows = require('./stream/follows');
 const history = require('./history');
 const recap = require('./recap');
+const stage = require('./stage');
+const qna = require('./qna');
 const { checkToken: checkFacebookToken } = require('./connectors/facebook');
 const { isSea, fetchJson, log, DATA_DIR } = require('./util');
 const pkg = require('../package.json');
@@ -138,7 +140,7 @@ function pageHeaders(file, host) {
   ];
   // The control panel can't be shown inside another website (so nobody can trick you into clicking its buttons).
   // The overlays only show chat and numbers, so other tools (and the panel's previews) may still embed them.
-  const panel = !/^(overlay|alerts|viewers|followers|credits)\//.test(file);
+  const panel = !/^(overlay|alerts|viewers|followers|credits|stage)\//.test(file);
   if (!panel) return { 'Content-Security-Policy': csp.join('; ') };
   // The OBS docks have buttons (hide, replay): only Mergio's own pages may show them inside a frame.
   if (file.startsWith('dock/')) { csp.push("frame-ancestors 'self'"); return { 'Content-Security-Policy': csp.join('; '), 'X-Frame-Options': 'SAMEORIGIN' }; }
@@ -194,6 +196,7 @@ function createServer(manager, { onQuit }) {
     alertsUrl: `http://localhost:${settings.get().advanced.port}/alerts`,
     viewersUrl: `http://localhost:${settings.get().advanced.port}/viewers`,
     followersUrl: `http://localhost:${settings.get().advanced.port}/followers`,
+    stageUrl: `http://localhost:${settings.get().advanced.port}/stage`,
     stats: stats.view(),
     testKinds: testdata.KINDS,
     autostart: { supported: autostart.supported(), enabled: autostart.isEnabled() },
@@ -410,6 +413,19 @@ function createServer(manager, { onQuit }) {
           broadcast({ op: 'replay', msg: m });
           return send(res, 200, { ok: true });
         }
+        // Q&A: the question queue, and the one on the Stage overlay
+        if (p === '/api/qna' && req.method === 'GET') return send(res, 200, qna.view());
+        if (p === '/api/qna/show' && req.method === 'POST') return qna.show(String(body.id || '')) ? send(res, 200, qna.view()) : send(res, 404, { error: 'That question is gone.' });
+        if (p === '/api/qna/hide' && req.method === 'POST') { qna.hide(); return send(res, 200, qna.view()); }
+        if (p === '/api/qna/done' && req.method === 'POST') { qna.done(String(body.id || '')); return send(res, 200, qna.view()); }
+        if (p === '/api/qna/clear' && req.method === 'POST') { qna.clear(); return send(res, 200, qna.view()); }
+        if (p === '/api/qna/add' && req.method === 'POST') {
+          const msg = manager.recent.find(x => x.id === String(body.id || ''));
+          const it = msg && msg.type === 'chat' ? qna.addMessage(msg) : null;
+          if (!it) return send(res, 404, { error: 'That message is no longer here.' });
+          if (body.show) qna.show(it.id);
+          return send(res, 200, qna.view());
+        }
         if (p === '/api/obs/docks' && req.method === 'GET') return send(res, 200, await obsdocks.status(settings.get().advanced.port));
         if (p === '/api/obs/docks' && req.method === 'POST') {
           // OBS open: Mergio waits and adds the docks the moment it closes, then tells the panel
@@ -471,6 +487,7 @@ function createServer(manager, { onQuit }) {
         : p === '/viewers' || p === '/viewers/' ? 'viewers/index.html'
         : p === '/followers' || p === '/followers/' ? 'followers/index.html'
         : p === '/credits' || p === '/credits/' ? 'credits/index.html'
+        : p === '/stage' || p === '/stage/' ? 'stage/index.html'
         : /^\/dock\/(chat|gifts|viewers)\/?$/.test(p) ? 'dock/index.html' // the OBS docks are one page that reads its name from the link
         : p === '/phone' || p === '/phone/' ? 'phone/index.html' // the Android app's screens
         : p === '/manifest.webmanifest' ? 'dashboard/manifest.webmanifest'
@@ -506,7 +523,7 @@ function createServer(manager, { onQuit }) {
   function overlayStatus() {
     const open = [...wss.clients].filter(c => c.overlay && c.readyState === 1);
     const of = kind => { const l = open.filter(c => c.overlay.kind === kind); return { count: l.length, obs: l.some(c => c.overlay.obs) }; };
-    return { ...of('chat'), alerts: of('alerts'), viewers: of('viewers'), followers: of('followers') };
+    return { ...of('chat'), alerts: of('alerts'), viewers: of('viewers'), followers: of('followers'), stage: of('stage') };
   }
   const broadcast = obj => {
     const data = JSON.stringify(obj);
@@ -516,7 +533,7 @@ function createServer(manager, { onQuit }) {
     // Overlays identify themselves so the control panel can show "Mergio is in OBS".
     const q = new URL(req.url, 'http://localhost').searchParams;
     const client = q.get('client');
-    if (['overlay', 'alerts', 'viewers', 'followers'].includes(client)) {
+    if (['overlay', 'alerts', 'viewers', 'followers', 'stage'].includes(client)) {
       // OBS browser sources expose window.obsstudio (sent as obs=1); the user agent is a fallback.
       ws.overlay = { kind: client === 'overlay' ? 'chat' : client, obs: q.get('obs') === '1' || /\bOBS\//.test(req.headers['user-agent'] || '') };
       if (client === 'overlay' && !settings.get().advanced.overlaySeen) settings.update({ advanced: { overlaySeen: true } });
@@ -525,13 +542,17 @@ function createServer(manager, { onQuit }) {
       if (client === 'followers') followers.refresh(false);
     }
     const dock = client === 'dock' || client === 'phone'; // both list gifts and alerts too
-    ws.send(JSON.stringify({ op: 'hello', version: pkg.version, settings: settings.publicView(), sources: manager.list(), recent: manager.recent.slice(dock ? -150 : -60), stats: stats.view(), live, ...(dock ? { events: manager.events.slice(-200) } : {}) }));
+    ws.send(JSON.stringify({ op: 'hello', version: pkg.version, settings: settings.publicView(), sources: manager.list(), recent: manager.recent.slice(dock ? -150 : -60), stats: stats.view(), live, stage: stage.view(), ...(dock ? { events: manager.events.slice(-200) } : {}) }));
   });
   manager.on('message', m => broadcast({ op: 'msg', msg: m }));
   manager.on('delete', d => broadcast({ op: 'delete', ...d }));
   manager.on('status', list => broadcast({ op: 'sources', sources: list }));
   updater.onChange(update => broadcast({ op: 'update', update }));
   stats.on('change', view => broadcast({ op: 'stats', stats: view }));
+  // the Stage overlay (Q&A and friends), and the Q&A queue for the control panel
+  stage.events.on('change', view => broadcast({ op: 'stage', stage: view }));
+  qna.events.on('change', view => broadcast({ op: 'qna', qna: view }));
+  qna.start(manager);
   // follower counts are looked up only while an overlay or the Follower goals page shows them
   followers.start(() => overlayStatus().followers.count > 0);
   // the go-live post watches the chats; the control panel hears about countdowns and posts
