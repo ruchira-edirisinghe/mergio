@@ -966,6 +966,43 @@ console.log('OBS actions');
   wss.close();
 }
 
+console.log('Break screens');
+{
+  const screens = require(join(root, 'src/screens.js'));
+  const seen = [];
+  screens.events.on('change', v => seen.push(v));
+  test('picking a screen and starting a countdown', () => {
+    const v = screens.set({ mode: 'starting', minutes: 5 });
+    assert.equal(v.mode, 'starting');
+    assert.ok(Math.abs(v.endsAt - v.startedAt - 300000) < 5);
+    assert.ok(Math.abs(v.now - Date.now()) < 50, 'the overlay corrects its clock with now');
+    assert.equal(seen.at(-1).mode, 'starting', 'open overlays hear about it');
+  });
+  test('a minute more or less, never into the past, and stop', () => {
+    const before = screens.view().endsAt;
+    assert.equal(screens.set({ add: 1 }).endsAt, before + 60000);
+    assert.ok(screens.set({ add: -60 }).endsAt >= Date.now() - 5);
+    assert.equal(screens.set({ stop: true }).endsAt, 0);
+    assert.equal(screens.set({ add: 1 }).endsAt, 0, 'no countdown, nothing to add to');
+  });
+  test('unknown screens hide it, and hiding stops the countdown', () => {
+    screens.set({ mode: 'brb', minutes: 999 });
+    assert.ok(screens.view().endsAt - Date.now() <= 180 * 60000 + 5, 'three hours at most');
+    assert.equal(screens.set({ mode: '<script>' }).mode, '');
+    assert.equal(screens.view().endsAt, 0);
+  });
+  test('the words stay on one line, the look stays valid', () => {
+    const s = settings.update({ screens: { startingTitle: 'Starting\nsoon', brbText: 'x'.repeat(500), background: 'video', accent: 'red', font: 'Comic"};', minutes: 0 } });
+    assert.equal(s.screens.startingTitle, 'Starting soon');
+    assert.equal(s.screens.brbText.length, 160);
+    assert.equal(s.screens.background, 'aurora');
+    assert.equal(s.screens.accent, '#7c5cff');
+    assert.equal(s.screens.font, 'Inter');
+    assert.equal(s.screens.minutes, 1);
+    settings.update({ screens: { startingTitle: 'Starting soon', brbText: 'Keep chatting, I can still read it', minutes: 5 } });
+  });
+}
+
 console.log('Local server security');
 {
   const http = require('node:http');
