@@ -15,7 +15,7 @@
   MG.FONTS = FONTS;
 
   // Sections: [section, field] pairs, with { sub } headings in between. The first two start open.
-  const A = 'appearance', G = 'general';
+  const A = 'appearance', G = 'general', F = 'filters';
   const GROUPS = [
     { id: 'layout', icon: 'layout', title: 'Layout', sub: 'Where messages go and how they line up', items: [
       [G, { key: 'inlineChat', icon: 'rows', help: 'One line: "Name: message". Name on top: the name gets its own line and the message goes underneath, like a phone chat.', label: 'Message layout', hint: 'Name and message on one line, or the name on top', type: 'select', options: [[true, 'One line'], [false, 'Name on top']], keywords: 'inline layout stacked name line' }],
@@ -79,6 +79,17 @@
       [G, { key: 'excludeCommands', icon: 'terminal', help: 'Messages that start with ! (like !discord) are bot commands. This keeps them off your overlay.', label: 'Hide !commands', hint: 'Messages starting with !', type: 'toggle' }],
       [G, { key: 'ignoreChatters', icon: 'ban', help: 'Messages from these names never show. Handy for bots like Nightbot or StreamElements.', label: 'Never show these names', hint: 'Bots, separated by commas', type: 'textarea', wide: true, keywords: 'bots ignore' }],
       [G, { key: 'blockedWords', icon: 'filter', label: 'Hide messages containing', hint: 'Words or phrases, separated by commas', type: 'textarea', wide: true, placeholder: 'spoiler, some phrase', keywords: 'block filter' }],
+      [F, { key: 'caps', icon: 'textsize', help: 'Messages that are mostly capital letters. Short ones like GG or LOL never count.', label: 'Too many capital letters', hint: 'Shouting in caps', type: 'toggle', keywords: 'caps capital shouting uppercase' }],
+      [F, { key: 'capsAction', icon: 'type', label: 'Then', type: 'select', options: [['hide', 'Hide it'], ['lower', 'Make lower case']], when: s => s.filters.caps, keywords: 'caps lower' }],
+      [F, { key: 'capsPercent', icon: 'contrast', label: 'When this much is capitals', type: 'range', min: 40, max: 100, step: 5, unit: '%', when: s => s.filters.caps, keywords: 'caps percent' }],
+      [F, { key: 'capsMin', icon: 'size', label: 'Only messages with at least', type: 'range', min: 4, max: 60, unit: ' letters', when: s => s.filters.caps, keywords: 'caps length' }],
+      [F, { key: 'links', icon: 'link', help: 'Messages with a link to any site that isn\u2019t on your list are hidden. Handy against scam and spam links.', label: 'Hide links', hint: 'Except to the sites below', type: 'toggle', keywords: 'link url spam scam' }],
+      [F, { key: 'linksAllow', icon: 'check', label: 'Links that are fine', hint: 'Sites, separated by commas (their subdomains too)', type: 'textarea', wide: true, when: s => s.filters.links, keywords: 'link allow whitelist' }],
+      [F, { key: 'repeats', icon: 'layers', help: 'When people post the same message again (copy-paste spam, "W W W"), it folds into the first one, which shows \u00d72, \u00d73\u2026', label: 'Fold repeated messages into one', hint: 'The same text again shows as \u00d72, \u00d73', type: 'toggle', keywords: 'repeat spam copypasta duplicate collapse' }],
+      [F, { key: 'repeatWindow', icon: 'timer', label: 'Counts as a repeat within', type: 'range', min: 5, max: 300, step: 5, unit: 's', when: s => s.filters.repeats, keywords: 'repeat window' }],
+      [F, { key: 'newAccounts', icon: 'user', help: 'Hides messages from Twitch accounts made only a few days ago (often spam or ban dodgers). Other platforms don\u2019t say how old an account is.', label: 'Hide brand-new accounts', hint: 'Twitch only', type: 'toggle', keywords: 'new account age spam bot' }],
+      [F, { key: 'newAccountDays', icon: 'clock', label: 'Younger than', type: 'range', min: 1, max: 90, unit: ' days', when: s => s.filters.newAccounts, keywords: 'account age days' }],
+      [F, { key: 'exempt', icon: 'shield', help: 'These people skip the caps, link, repeat and new-account filters. You always do.', label: 'These filters leave alone', type: 'select', options: [['nobody', 'Only me'], ['mods', 'Me and mods'], ['vips', 'Me, mods and VIPs'], ['subs', 'Subscribers and members too']], when: s => s.filters.caps || s.filters.links || s.filters.repeats || s.filters.newAccounts, keywords: 'exempt mods vips' }],
     ] },
     { id: 'mentions', icon: 'at', title: 'Mentions & fun', sub: 'Highlight your name, and a little fun', items: [
       [G, { key: 'highlightMentions', icon: 'at', help: 'Messages that say your name get a glow so you notice them.', label: 'Highlight messages that mention me', hint: 'Your channel names are included automatically', type: 'toggle' }],
