@@ -75,6 +75,8 @@ function make(kind) {
     case 'member': return { ...base, platform: 'youtube', channel: 'youtube', type: 'member', user: user('youtube', { color: '' }), event: { kind: 'member', title: 'Welcome to the channel!', amount: 'New member', color: '#0f9d58' } };
     case 'join': return { ...base, platform: 'tiktok', channel: 'tiktok', type: 'join', user: user('tiktok', { color: '' }), event: { kind: 'join', title: 'joined the LIVE', color: '#fe2c55' } };
     case 'follow': return { ...base, platform: 'tiktok', channel: 'tiktok', type: 'follow', user: user('tiktok', { color: '' }), event: { kind: 'follow', title: 'followed', color: '#fe2c55' } };
+    case 'twitchfollow': return { ...base, platform: 'twitch', channel: 'twitch', type: 'follow', user: user('twitch'), event: { kind: 'follow', title: 'followed', color: '#9146ff' } };
+    case 'ytsub': return { ...base, platform: 'youtube', channel: 'youtube', type: 'follow', user: user('youtube'), event: { kind: 'follow', title: 'subscribed', color: '#ff0033' } };
     case 'kickfollow': return { ...base, platform: 'kick', channel: 'kick', type: 'follow', user: user('kick'), event: { kind: 'follow', title: 'followed', color: '#53fc18' } };
     case 'tiktoksub': return { ...base, platform: 'tiktok', channel: 'tiktok', type: 'sub', user: user('tiktok', { color: '' }), event: { kind: 'sub', title: 'subscribed', amount: 'Subscriber', color: '#fe2c55' } };
     case 'kicksub': return { ...base, platform: 'kick', channel: 'kick', type: 'sub', user: user('kick'), event: { kind: 'sub', title: 'subscribed', amount: 'New sub', color: '#53fc18', value: 1 } };
@@ -91,6 +93,6 @@ function make(kind) {
   }
 }
 
-const KINDS = ['twitch', 'youtube', 'kick', 'tiktok', 'facebook', 'superchat', 'cheer', 'sub', 'tiktoksub', 'kicksub', 'giftsub', 'twitchgiftsub', 'raid', 'gift', 'member', 'follow', 'kickfollow', 'join', 'like', 'kicks', 'world'];
+const KINDS = ['twitch', 'youtube', 'kick', 'tiktok', 'facebook', 'superchat', 'cheer', 'sub', 'tiktoksub', 'kicksub', 'giftsub', 'twitchgiftsub', 'raid', 'gift', 'member', 'follow', 'kickfollow', 'twitchfollow', 'ytsub', 'join', 'like', 'kicks', 'world'];
 
 module.exports = { make, KINDS };

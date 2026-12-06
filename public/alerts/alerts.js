@@ -10,8 +10,8 @@
   // Everything with an event counts as an alert, except the small notes that stay in the chat.
   const NOT_ALERTS = new Set(['chat', 'join', 'like', 'share', 'announcement']);
   const PLATFORM_KEYS = {
-    twitch: { superchat: 'messages', cheer: 'cheers', sub: 'subs', notice: 'subs', giftsub: 'giftSubs', raid: 'raids', redemption: 'redemptions', powerup: 'redemptions', streak: 'watchStreaks' },
-    youtube: { superchat: 'superChats', supersticker: 'superStickers', member: 'memberships', milestone: 'milestones', giftsub: 'giftedMemberships' },
+    twitch: { superchat: 'messages', cheer: 'cheers', sub: 'subs', notice: 'subs', giftsub: 'giftSubs', raid: 'raids', redemption: 'redemptions', powerup: 'redemptions', streak: 'watchStreaks', follow: 'follows' },
+    youtube: { superchat: 'superChats', supersticker: 'superStickers', member: 'memberships', milestone: 'milestones', giftsub: 'giftedMemberships', follow: 'subscribers' },
     kick: { sub: 'subs', giftsub: 'giftSubs', raid: 'hosts', redemption: 'rewards', gift: 'kicksGifts', follow: 'follows' },
     tiktok: { gift: 'gifts', follow: 'follows', sub: 'subs' },
     facebook: {},
@@ -163,6 +163,7 @@
 
     let label = LABELS[ev.kind] || '';
     if (ev.kind === 'sub' && /resub|continued/i.test(ev.title || '')) label = 'Resubscribed';
+    if (ev.kind === 'follow' && m.platform === 'youtube') label = 'New subscriber'; // YouTube calls followers subscribers
     const lab = h('div', 'label');
     if (label) lab.appendChild(h('span', 'what-kind', label));
     const chip = h('span', 'pchip'); chip.appendChild(mergioIcon(m.platform)); chip.appendChild(document.createTextNode(`on ${PLATFORM_NAMES[m.platform] || m.platform}`));

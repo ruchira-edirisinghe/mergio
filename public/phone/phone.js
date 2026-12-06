@@ -85,8 +85,8 @@
 
   /* ---------- what the chat shows: the same filters as the overlay ---------- */
   const PLATFORM_KEYS = {
-    twitch: { chat: 'messages', superchat: 'messages', cheer: 'cheers', announcement: 'announcements', sub: 'subs', notice: 'subs', giftsub: 'giftSubs', raid: 'raids', redemption: 'redemptions', powerup: 'redemptions', streak: 'watchStreaks', join: 'joins' },
-    youtube: { chat: 'messages', superchat: 'superChats', supersticker: 'superStickers', member: 'memberships', milestone: 'milestones', giftsub: 'giftedMemberships' },
+    twitch: { chat: 'messages', superchat: 'messages', cheer: 'cheers', announcement: 'announcements', sub: 'subs', notice: 'subs', giftsub: 'giftSubs', raid: 'raids', redemption: 'redemptions', powerup: 'redemptions', streak: 'watchStreaks', follow: 'follows', join: 'joins' },
+    youtube: { chat: 'messages', superchat: 'superChats', supersticker: 'superStickers', member: 'memberships', milestone: 'milestones', giftsub: 'giftedMemberships', follow: 'subscribers' },
     kick: { chat: 'messages', sub: 'subs', giftsub: 'giftSubs', raid: 'hosts', redemption: 'rewards', gift: 'kicksGifts', follow: 'follows' },
     tiktok: { chat: 'messages', join: 'joins', gift: 'gifts', like: 'likes', follow: 'follows', share: 'shares', sub: 'subs' },
     facebook: { chat: 'messages' },
