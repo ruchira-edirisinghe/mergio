@@ -1432,3 +1432,27 @@ details.fold > summary > svg { width: 18px; height: 18px; color: var(--muted); f
 .si-fa svg { width: 13px; height: 13px; }
 .si-fa.ok { color: #86efac; }
 .si-fa.warn { color: #fcd34d; }
+/* ---------- Community: viewer card ---------- */
+.live .who, b.who { cursor: pointer; }
+b.who:hover { text-decoration: underline; }
+dialog.vc { width: min(520px, calc(100vw - 32px)); }
+.vc-head { display: flex; align-items: center; gap: 14px; margin-bottom: 14px; }
+.vc-head h2 { margin: 0; }
+.vc-av { width: 52px; height: 52px; border-radius: 50%; object-fit: cover; background: var(--panel-2); }
+.vc-plat { display: inline-flex; align-items: center; gap: 5px; color: var(--muted); font-size: 12.5px; margin-right: 8px; }
+.vc-plat svg { width: 14px; height: 14px; }
+.vc-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 8px; }
+.vc-stat { display: grid; gap: 2px; padding: 10px 12px; border-radius: 12px; background: var(--panel-2); border: 1px solid var(--line); }
+.vc-stat svg { width: 16px; height: 16px; color: var(--accent); }
+.vc-stat b { font-size: 17px; }
+.vc-stat span { color: var(--muted); font-size: 12px; }
+.vc-also { color: var(--muted); }
+.vc-body h3 { font-size: 13px; margin: 16px 0 8px; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; }
+.vc-msgs { display: grid; gap: 4px; max-height: 260px; overflow: auto; }
+.vc-msg { display: grid; grid-template-columns: 68px minmax(0, 1fr); gap: 8px; padding: 6px 10px; border-radius: 9px; background: var(--panel-2); overflow-wrap: anywhere; }
+.vc-time { color: var(--faint); font-size: 12px; font-variant-numeric: tabular-nums; }
+.vc-look { display: grid; grid-template-columns: 160px minmax(0, 1fr) auto; gap: 8px; }
+.vc-look input { background: #0d0d14; border: 1px solid var(--line-2); border-radius: 9px; padding: 7px 10px; outline: none; min-width: 0; }
+.vc-look input:focus { border-color: var(--accent); }
+.vc-look.dim { opacity: .5; }
+@media (max-width: 760px) { .vc-look { grid-template-columns: minmax(0, 1fr); } }
