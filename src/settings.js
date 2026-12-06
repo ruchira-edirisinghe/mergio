@@ -172,6 +172,26 @@ const DEFAULTS = {
     size: 1,
     accent: '#f59e0b',
   },
+  screens: {
+    enabled: false,             // the /screen overlay: Starting soon, Be right back and Thanks for watching
+    startingTitle: 'Starting soon',
+    startingText: 'Grab a drink and say hi in the chat',
+    brbTitle: 'Be right back',
+    brbText: 'Keep chatting, I can still read it',
+    endingTitle: 'Thanks for watching',
+    endingText: 'See you next stream',
+    minutes: 5,                 // the countdown the panel starts with
+    showCountdown: true,
+    showChat: true,             // the chat, live, beside the title
+    showAlerts: true,           // new alerts pop up, and the latest supporters are listed
+    showSocials: true,
+    socials: '',                // e.g. youtube.com/@you · twitch.tv/you
+    background: 'aurora',       // aurora | grid | clear (your own OBS background shows through)
+    accent: '#7c5cff',
+    accent2: '#ff3d8b',
+    textColor: '#ffffff',
+    font: 'Inter',
+  },
   viewers: {
     style: 'pill',              // pill | glass | neon | broadcast | minimal
     layout: 'row',              // line | row | column (one line, side by side and wrapping, or under each other)
@@ -301,6 +321,7 @@ const RANGES = {
   general: { hideAfter: [5, 300, true], joinLifetime: [2, 20, true] },
   alerts: { duration: [2, 20], gap: [0, 30], size: [0.6, 2], volume: [0, 1], ttsRate: [0.6, 1.8], ttsVolume: [0, 1], ttsMaxLength: [20, 300] },
   viewers: { fontSize: [14, 80], bgOpacity: [0, 1] },
+  screens: { minutes: [1, 180, true] },
   followers: { fontSize: [16, 90], goalStep: [1, 1e6, true], goalYoutube: [0, 1e9, true], goalTwitch: [0, 1e9, true], goalKick: [0, 1e9, true],
     goalTiktok: [0, 1e9, true], goalFacebook: [0, 1e9, true], goalTotal: [0, 1e9, true] },
   tiktok: { minGiftDiamonds: [0, 100000, true] },
@@ -323,6 +344,7 @@ const CHOICES = {
     soundCommon: ['same', ...SOUND_TYPES], soundRare: ['same', ...SOUND_TYPES], soundEpic: ['same', ...SOUND_TYPES], soundLegendary: ['same', ...SOUND_TYPES],
     readWhat: ['message', 'full'], readMin: ['all', 'rare', 'epic', 'legendary'] },
   translate: { target: ['en', 'si', 'ta', 'hi', 'ar', 'es', 'pt', 'fr', 'de', 'ru', 'tr', 'ja', 'ko', 'zh-CN', 'th', 'id', 'ms', 'tl'] },
+  screens: { background: ['aurora', 'grid', 'clear'] },
   viewers: { style: ['pill', 'glass', 'neon', 'broadcast', 'minimal'], layout: ['line', 'row', 'column'], align: ['left', 'center', 'right'], numberFormat: ['full', 'short'] },
   followers: { style: ['panel', 'line', 'cards', 'neon', 'bars'], layout: ['line', 'row', 'column'], align: ['left', 'center', 'right'] },
   qna: { position: ['top', 'center', 'bottom'] },
@@ -357,12 +379,15 @@ function validate(s, prev = DEFAULTS) {
   for (const [sec, keys] of Object.entries(CHOICES)) {
     for (const [k, list] of Object.entries(keys)) if (!list.includes(s[sec][k])) s[sec][k] = list.includes(prev[sec][k]) ? prev[sec][k] : DEFAULTS[sec][k];
   }
-  for (const sec of ['appearance', 'alerts', 'viewers', 'followers']) {
+  for (const sec of ['appearance', 'alerts', 'viewers', 'followers', 'screens']) {
     for (const [k, def] of Object.entries(DEFAULTS[sec])) {
       if (typeof def === 'string' && COLOR.test(def) && !COLOR.test(s[sec][k])) s[sec][k] = COLOR.test(prev[sec][k]) ? prev[sec][k] : def;
     }
     if (!FONT.test(s[sec].font)) s[sec].font = FONT.test(prev[sec].font) ? prev[sec].font : DEFAULTS[sec].font;
   }
+  // break screens: one line each (they are shown big)
+  for (const k of ['startingTitle', 'brbTitle', 'endingTitle']) s.screens[k] = plain(s.screens[k], 60);
+  for (const k of ['startingText', 'brbText', 'endingText', 'socials']) s.screens[k] = plain(s.screens[k], 160);
   const g = s.golive;
   g.discordBotToken = String(g.discordBotToken).trim();
   if (g.discordBotToken && !BOT_TOKEN.test(g.discordBotToken)) g.discordBotToken = BOT_TOKEN.test(prev.golive.discordBotToken) ? prev.golive.discordBotToken : '';
