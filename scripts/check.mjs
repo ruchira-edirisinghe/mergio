@@ -848,6 +848,124 @@ console.log('Sounds & GIFs');
   });
 }
 
+console.log('OBS actions');
+{
+  const obsws = require(join(root, 'src/obsws.js'));
+  const { WebSocketServer } = require('ws');
+  const { createHash } = require('node:crypto');
+  const atest = async (name, fn) => { try { await fn(); console.log(`  ok  ${name}`); } catch (e) { failed++; console.log(`  FAIL ${name}\n       ${e.message}`); } };
+  const wait = ms => new Promise(r => setTimeout(r, ms));
+  const until = async (fn, ms = 3000) => { const end = Date.now() + ms; while (!fn()) { if (Date.now() > end) throw new Error('timed out'); await wait(20); } };
+
+  test('the password answer follows the obs-websocket recipe', () => {
+    const sha = s => createHash('sha256').update(s).digest('base64');
+    assert.equal(obsws.authFor('pw', 'salt', 'chal'), sha(sha('pwsalt') + 'chal'));
+  });
+  test('rules fit by size, alert kind, gift name and platform', () => {
+    const gift = (value, extra = {}) => ({ id: 'x', type: 'gift', platform: 'tiktok', user: { name: 'A' }, event: { kind: 'gift', value, title: 'Galaxy', ...extra } });
+    const r = (o) => ({ when: 'tier', tier: 'legendary', gift: '', kind: 'raid', platform: 'any', ...o });
+    assert.equal(obsws.fits(r({}), gift(20000)), true);
+    assert.equal(obsws.fits(r({}), gift(5000)), false);
+    assert.equal(obsws.fits(r({ tier: 'epic' }), gift(20000)), true, 'this size or bigger');
+    assert.equal(obsws.fits(r({ when: 'gift', gift: 'galaxy' }), gift(1)), true);
+    assert.equal(obsws.fits(r({ when: 'gift', gift: '' }), gift(1)), false);
+    assert.equal(obsws.fits(r({ when: 'kind', kind: 'raid' }), { platform: 'twitch', event: { kind: 'raid', value: 3 } }), true);
+    assert.equal(obsws.fits(r({ platform: 'youtube' }), gift(20000)), false);
+  });
+  test('rules and the address are kept well formed', () => {
+    const s = settings.update({ obsActions: { host: 'evil host/x', port: 99999, rules: [{ when: 'nope', do: 'rm', scene: 'Big\nwin', seconds: 999, back: 'no' }, 'junk'] } });
+    const [a] = s.obsActions.rules;
+    assert.equal(s.obsActions.host, '127.0.0.1');
+    assert.equal(s.obsActions.port, 65535);
+    assert.equal(s.obsActions.rules.length, 1);
+    assert.equal(a.when, 'tier'); assert.equal(a.do, 'scene'); assert.equal(a.scene, 'Big win'); assert.equal(a.seconds, 120); assert.equal(a.back, true);
+    settings.update({ advanced: { obsPassword: 'secret1' } });
+    assert.equal(settings.panelView().advanced.obsPassword, settings.MASK, 'the password is masked like the other secrets');
+    settings.update({ advanced: { obsPassword: '' } });
+  });
+
+  // a pretend OBS: asks for a password, keeps a program scene and which sources are showing
+  const obs = { scene: 'Main', shown: {}, restarted: [], log: [] };
+  const wss = new WebSocketServer({ port: 0, host: '127.0.0.1' });
+  await new Promise(r => wss.on('listening', r));
+  wss.on('connection', sock => {
+    sock.send(JSON.stringify({ op: 0, d: { rpcVersion: 1, authentication: { salt: 's4lt', challenge: 'ch4l' } } }));
+    sock.on('message', raw => {
+      const { op, d } = JSON.parse(raw);
+      if (op === 1) return d.authentication === obsws.authFor('hunter2', 's4lt', 'ch4l') ? sock.send(JSON.stringify({ op: 2, d: { negotiatedRpcVersion: 1 } })) : sock.close(4009);
+      if (op !== 6) return;
+      obs.log.push(d.requestType);
+      const ok = (responseData = {}) => sock.send(JSON.stringify({ op: 7, d: { requestType: d.requestType, requestId: d.requestId, requestStatus: { result: true, code: 100 }, responseData } }));
+      const q = d.requestData;
+      if (d.requestType === 'GetCurrentProgramScene') return ok({ currentProgramSceneName: obs.scene });
+      if (d.requestType === 'SetCurrentProgramScene') { obs.scene = q.sceneName; return ok(); }
+      if (d.requestType === 'GetSceneList') return ok({ scenes: [{ sceneName: 'Party' }, { sceneName: 'Main' }] });
+      if (d.requestType === 'GetSceneItemList') return ok({ sceneItems: q.sceneName === 'Main' ? [{ sourceName: 'Cam' }, { sourceName: 'Confetti' }] : [] });
+      if (d.requestType === 'GetInputList') return ok({ inputs: [{ inputName: 'Horn', inputKind: 'ffmpeg_source' }, { inputName: 'Mic', inputKind: 'wasapi_input_capture' }] });
+      if (d.requestType === 'GetSceneItemId') return q.sourceName === 'Confetti' ? ok({ sceneItemId: 7 }) : sock.send(JSON.stringify({ op: 7, d: { requestId: d.requestId, requestStatus: { result: false, code: 600, comment: 'No source was found by the name of `' + q.sourceName + '`.' } } }));
+      if (d.requestType === 'SetSceneItemEnabled') { obs.shown[q.sceneItemId] = q.sceneItemEnabled; return ok(); }
+      if (d.requestType === 'TriggerMediaInputAction') { obs.restarted.push(q.inputName); return ok(); }
+    });
+  });
+  process.env.MERGIO_OBS_WS = `ws://127.0.0.1:${wss.address().port}`;
+
+  await atest('a wrong password is reported and not retried', async () => {
+    settings.update({ advanced: { obsPassword: 'nope' }, obsActions: { enabled: true, host: '127.0.0.1', port: 4455, rules: [] } });
+    obsws.onSettings();
+    await until(() => /password is wrong/.test(obsws.status().error));
+    assert.equal(obsws.status().connected, false);
+  });
+  await atest('the right password connects, and lists scenes, their sources and media', async () => {
+    settings.update({ advanced: { obsPassword: 'hunter2' } });
+    obsws.onSettings();
+    await until(() => obsws.status().connected);
+    const l = await obsws.lists();
+    assert.deepEqual(l.scenes, [{ name: 'Main', sources: ['Cam', 'Confetti'] }, { name: 'Party', sources: [] }]);
+    assert.deepEqual(l.media, ['Horn']);
+  });
+  await atest('a legendary gift switches scene and back; the first rule that fits wins', async () => {
+    const { EventEmitter } = require('node:events');
+    const manager = new EventEmitter();
+    manager.on('message', obsws.onMessage);
+    settings.update({ obsActions: { rules: [
+      { id: 'a1', when: 'tier', tier: 'legendary', do: 'scene', scene: 'Party', seconds: 1, back: true },
+      { id: 'a2', when: 'tier', tier: 'common', do: 'media', source: 'Horn' },
+    ] } });
+    const seen = [];
+    obsws.events.on('change', v => seen.push(v.recent.length));
+    manager.emit('message', { id: 'g1', type: 'gift', platform: 'tiktok', user: { name: 'Nimal' }, event: { kind: 'gift', value: 30000, title: 'Universe' } });
+    manager.emit('message', { id: 'g1', type: 'gift', platform: 'tiktok', user: { name: 'Nimal' }, event: { kind: 'gift', value: 31000, title: 'Universe' } }); // the combo counting up
+    manager.emit('message', { id: 'c1', type: 'chat', platform: 'tiktok', user: { name: 'Nimal' }, text: 'hi' });
+    await until(() => obs.scene === 'Party');
+    await until(() => obs.scene === 'Main', 3000);
+    manager.emit('message', { id: 'g2', type: 'gift', platform: 'tiktok', user: { name: 'Kamal' }, event: { kind: 'gift', value: 1, title: 'Rose' } });
+    await until(() => obs.restarted.length === 1);
+    assert.deepEqual(obs.restarted, ['Horn']);
+    await until(() => obsws.status().recent.length === 2);
+    const [last, first] = obsws.status().recent;
+    assert.equal(first.what, 'Switch to Party for 1s'); assert.match(first.why, /Nimal/); assert.equal(first.ok, true);
+    assert.equal(last.what, 'Play Horn');
+  });
+  await atest('showing a source turns it on, then off again', async () => {
+    const p = obsws.perform({ do: 'show', scene: 'Main', source: 'Confetti', seconds: 1 });
+    await until(() => obs.shown[7] === true);
+    await p;
+    assert.equal(obs.shown[7], false);
+  });
+  await atest('OBS saying no comes back as a readable error', async () => {
+    await assert.rejects(obsws.perform({ do: 'show', scene: 'Main', source: 'Nope', seconds: 1 }), /No source was found/);
+  });
+  await atest('switching the feature off disconnects', async () => {
+    settings.update({ obsActions: { enabled: false, rules: [] }, advanced: { obsPassword: '' } });
+    obsws.onSettings();
+    assert.equal(obsws.status().connected, false);
+    await assert.rejects(obsws.request('GetSceneList'), /Not connected/);
+  });
+  obsws.close();
+  delete process.env.MERGIO_OBS_WS;
+  wss.close();
+}
+
 console.log('Local server security');
 {
   const http = require('node:http');
