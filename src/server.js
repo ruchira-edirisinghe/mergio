@@ -14,6 +14,7 @@ const obsdocks = require('./obsdocks');
 const tts = require('./tts');
 const golive = require('./golive');
 const discord = require('./discord');
+const stream = require('./stream');
 const { checkToken: checkFacebookToken } = require('./connectors/facebook');
 const { isSea, fetchJson, log, DATA_DIR } = require('./util');
 const pkg = require('../package.json');
@@ -140,6 +141,16 @@ function pageHeaders(file, host) {
   if (file.startsWith('dock/')) { csp.push("frame-ancestors 'self'"); return { 'Content-Security-Policy': csp.join('; '), 'X-Frame-Options': 'SAMEORIGIN' }; }
   csp.push("frame-ancestors 'none'");
   return { 'Content-Security-Policy': csp.join('; '), 'X-Frame-Options': 'DENY', 'Cross-Origin-Opener-Policy': 'same-origin' };
+}
+
+/** The small page you land on after signing in to YouTube or Kick in your browser (no scripts). */
+function signedInPage(ok, msg) {
+  const esc = t => String(t).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+  return `<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Mergio</title>
+<body style="margin:0;min-height:100vh;display:grid;place-items:center;background:#0b0b10;color:#e9e7f5;font:16px/1.5 Segoe UI,system-ui,sans-serif">
+<main style="max-width:440px;padding:32px;border-radius:18px;background:#15151f;border:1px solid #2a2a3a;text-align:center">
+<div style="font-size:40px;line-height:1">${ok ? '&#10003;' : '&#9888;'}</div>
+<h1 style="font-size:20px;margin:12px 0 6px">${ok ? 'All set' : 'Not signed in'}</h1><p style="margin:0;color:#b9b6cc">${esc(msg)}</p></main></body>`;
 }
 
 function createServer(manager, { onQuit }) {
@@ -280,6 +291,54 @@ function createServer(manager, { onQuit }) {
           try { return send(res, 200, await golive.postNow()); } catch (e) { return send(res, 400, { error: e.message }); }
         }
         if (p === '/api/golive/cancel' && req.method === 'POST') return send(res, 200, golive.cancel());
+        // stream info: title, game, tags, thumbnail… on every platform you're signed in to
+        if (p === '/api/stream' && req.method === 'GET') return send(res, 200, stream.view());
+        if (p === '/api/stream/info' && req.method === 'PUT') { const v = stream.setInfo(body.info); broadcast({ op: 'stream', stream: v }); return send(res, 200, v); }
+        if (p === '/api/stream/preset' && req.method === 'POST') {
+          try { const v = stream.preset(String(body.action), { id: String(body.id || ''), name: body.name }); broadcast({ op: 'stream', stream: v }); return send(res, 200, v); } catch (e) { return send(res, 400, { error: e.message }); }
+        }
+        if (p === '/api/stream/auto' && req.method === 'POST') { const v = stream.setAuto(body); broadcast({ op: 'stream', stream: v }); return send(res, 200, v); }
+        if (p === '/api/stream/thumb' && (req.method === 'POST' || req.method === 'DELETE')) {
+          try { const v = stream.setThumbnail(req.method === 'DELETE' ? null : body.data); broadcast({ op: 'stream', stream: v }); return send(res, 200, v); } catch (e) { return send(res, 400, { error: e.message }); }
+        }
+        if (p === '/api/stream/thumb' && req.method === 'GET') {
+          const id = String(url.searchParams.get('preset') || 'current');
+          const t = /^[\w-]{1,40}$/.test(id) && stream.thumbnail(id);
+          return t ? send(res, 200, t.buf, t.type) : send(res, 404, { error: 'No picture' });
+        }
+        if (p === '/api/stream/apply' && req.method === 'POST') {
+          const only = Array.isArray(body.only) ? body.only.filter(x => Object.hasOwn(stream.APIS, x)) : undefined;
+          return send(res, 200, await stream.apply({ only }));
+        }
+        if (p === '/api/stream/current' && req.method === 'GET') {
+          try { return send(res, 200, await stream.current(String(url.searchParams.get('platform')))); } catch (e) { return send(res, 400, { error: e.message }); }
+        }
+        if (p === '/api/stream/games' && req.method === 'GET') {
+          try { return send(res, 200, { games: await stream.searchGames(String(url.searchParams.get('platform')), url.searchParams.get('q')) }); } catch (e) { return send(res, 400, { error: e.message }); }
+        }
+        if (p === '/api/stream/signin' && req.method === 'POST') {
+          // the port this panel uses (MERGIO_PORT can differ from the saved one): the sign-in comes back to it
+          const port = Number(/:(\d+)$/.exec(String(req.headers.host || ''))?.[1]) || settings.get().advanced.port;
+          try {
+            if (body.platform === 'twitch') {
+              const r = await stream.APIS.twitch.signIn(err => broadcast({ op: 'stream', stream: stream.view(), signedIn: err ? null : 'twitch', error: err ? err.message : undefined }));
+              broadcast({ op: 'stream', stream: stream.view() });
+              return send(res, 200, r);
+            }
+            if (body.platform === 'youtube' || body.platform === 'kick') return send(res, 200, { url: stream.APIS[body.platform].signInUrl(port) });
+            return send(res, 400, { error: 'Unknown platform.' });
+          } catch (e) { return send(res, 400, { error: e.message }); }
+        }
+        if (p === '/api/stream/signin' && req.method === 'DELETE') { stream.APIS.twitch.stopSignIn(); const v = stream.view(); broadcast({ op: 'stream', stream: v }); return send(res, 200, v); }
+        if (p === '/api/stream/signout' && req.method === 'POST') {
+          if (!['twitch', 'youtube', 'kick'].includes(body.platform)) return send(res, 400, { error: 'Unknown platform.' });
+          await stream.APIS[body.platform].signOut();
+          const v = stream.view(); broadcast({ op: 'stream', stream: v }); return send(res, 200, v);
+        }
+        if (p === '/api/stream/app' && req.method === 'POST') {
+          try { stream.auth.setApp(String(body.platform), body); } catch (e) { return send(res, 400, { error: e.message }); }
+          const v = stream.view(); broadcast({ op: 'stream', stream: v }); return send(res, 200, v);
+        }
         if (p === '/api/followers/refresh' && req.method === 'POST') { followers.refresh(body.force !== false); return send(res, 200, { ok: true }); }
         if (p === '/api/clear' && req.method === 'POST') {
           // keep: messages that stay on the overlay while everything else is cleared
@@ -359,6 +418,14 @@ function createServer(manager, { onQuit }) {
       }
       if ((m = /^\/avatar\/default\/(.{1,300})$/.exec(p))) return send(res, 200, defaultAvatar(m[1]), 'image/svg+xml', { 'Cache-Control': 'max-age=86400' });
 
+      // signing in to YouTube or Kick comes back here from their page, with a one-time state Mergio made
+      if ((m = /^\/oauth\/(youtube|kick)$/.exec(p)) && req.method === 'GET') {
+        let ok = true, msg;
+        try { const u = await stream.APIS[m[1]].callback(url.searchParams); msg = `Signed in to ${m[1] === 'youtube' ? 'YouTube' : 'Kick'} as ${u.name || u.login}. You can close this tab and go back to Mergio.`; }
+        catch (e) { ok = false; msg = e.message; log('stream', `${m[1]} sign-in failed: ${e.message}`); }
+        broadcast({ op: 'stream', stream: stream.view(), signedIn: ok ? m[1] : null, error: ok ? undefined : msg });
+        return send(res, ok ? 200 : 400, signedInPage(ok, msg), 'text/html; charset=utf-8');
+      }
       if (p === '/' ) return send(res, 302, '', 'text/plain', { Location: process.env.MERGIO_PHONE ? '/phone' : '/dashboard' });
       const file = p === '/overlay' || p === '/overlay/' ? 'overlay/index.html'
         : p === '/alerts' || p === '/alerts/' ? 'alerts/index.html'
@@ -429,6 +496,8 @@ function createServer(manager, { onQuit }) {
   followers.start(() => overlayStatus().followers.count > 0);
   // the go-live post watches the chats; the control panel hears about countdowns and posts
   golive.start(manager, { onChange: view => broadcast({ op: 'golive', golive: view }) });
+  // stream info can send itself to each platform once per stream, when you go live
+  stream.start(manager, { onChange: view => broadcast({ op: 'stream', stream: view }) });
 
   return server;
 }

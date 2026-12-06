@@ -44,6 +44,7 @@ Multistreaming means your viewers chat in five places. Mergio reads all of them 
 - 🌍 **Any language:** names and messages in Sinhala, Tamil, Hindi, Arabic, Hebrew, Japanese, Chinese, Korean, Thai and more show correctly, right-to-left included.
 - 💬 **Live chat page:** read every chat in one list and filter it by platform or by chat and alerts. **Pin** a message to the top of your overlay, **hide** single messages, or pick several and keep only those when you clear the chat.
 - 📣 **Go-live post:** when your stream starts, your own Discord bot posts in the channels you name (by name, ID or link), once per stream, and pings roles by name. A YouTube stream gets a card with its thumbnail, the title, every live link and your channel names. For everything else there's a status picture with all your streams for your WhatsApp status (one tap in the phone app) and share buttons for WhatsApp, Telegram, Facebook and X.
+- 📝 **Stream info:** one form for your title, game, tags, description and thumbnail, sent to Twitch, YouTube, Kick and Facebook at once. Pick the game once and Mergio finds it on Twitch and Kick; YouTube gets it in the title, tags or description (its API has no game field). Set YouTube's visibility, latency, DVR and more, save presets per game, and send them by itself when you go live.
 - 🧩 **OBS docks:** three small panels inside OBS (the full chat, the gifts and alerts you received with your top supporters, and your live viewer count with the peak and the last hour), added with one button.
 - 👋 **Joins and likes your way:** switch "joined the chat" and TikTok likes on or off for the chat overlay.
 - 🛡️ **Clean chat:** moderation sync, filters for bots, `!commands` and words, and a minimum TikTok gift value.
@@ -182,6 +183,20 @@ Turn on **Post to Discord when I go live**. When your stream starts, Mergio wait
 
 Write the Discord post and the caption your way with fill-ins like `{name}`, `{title}`, `{link}`, `{others}`, `{all}` and `{mention}` (the ping). A line with nothing to fill in is left out.
 
+### Step 9 · Set your title, game and tags everywhere (optional)
+
+Open **Stream info** and sign in to the platforms you want to change (reading chat never needs this):
+
+- **Twitch:** press **Sign in**, then type the code Mergio shows on Twitch's page.
+- **YouTube** and **Kick:** press **Sign in** and allow Mergio in your browser. You come back to Mergio on your own computer.
+- **Facebook** uses the Page token from **Settings → Accounts** (it needs the `publish_video` permission to change a live video).
+
+Fill in the title (use `{game}` to put the game in it), pick the game (Mergio finds the matching category on Twitch and Kick), add tags, a description and a thumbnail, then press **Apply now**. Each platform gets what it can take: Twitch tags lose their spaces, YouTube tags stay under 500 letters, and titles are cut to each platform's limit.
+
+**YouTube** has its own settings: **Visibility** (public, unlisted, private; changes any time, even while live), **Stream latency** (normal, low, ultra-low; YouTube only changes it before the stream starts), category, where the game goes, DVR, embedding, auto-start/stop and made for kids. YouTube's API can't set the game card, so **Open YouTube Studio** opens your stream there with the game name copied.
+
+Save the form as a **preset** per game or show, and turn on **Apply when I go live** to send it (or a preset) once per stream as each platform goes live. TikTok has no way for apps to change a LIVE's title: **Copy for TikTok** copies it for TikTok LIVE Studio.
+
 🎉 **You're all set.** Turn on **Settings → Start Mergio with Windows** so it's always ready.
 
 ## Mergio on your phone (Android)
@@ -275,7 +290,7 @@ Still stuck? [Open an issue](https://github.com/ruchira-edirisinghe/mergio/issue
 - Mergio listens on **127.0.0.1 only**, so nothing on your network can reach it, and websites in your browser can't use it.
 - No telemetry and no analytics. The only request it makes on its own is the update check to GitHub (plus your Discord go-live post, if you turn it on). Follower goals look counts up only while they're on screen (TikTok and Facebook in a hidden browser that can only open their pages).
 - Keys and tokens (your Discord bot's too) stay in your local settings file. They never reach the overlays or style files and are kept out of the log.
-- Updates only install when their checksum matches the one GitHub publishes. Mergio only **reads** chat: it never posts in a chat or logs in as you. The go-live post is sent by your own Discord bot, only to the channels you name.
+- Updates only install when their checksum matches the one GitHub publishes. Mergio only **reads** chat: it never posts in a chat. Signing in on **Stream info** is optional and only lets Mergio change your title, game, tags and stream settings; the sign-ins are saved in `accounts.json` in your data folder, refreshed there and never shown to the overlays. **Sign out** cancels them on the platform too. The go-live post is sent by your own Discord bot, only to the channels you name.
 
 Found a security problem? See [SECURITY.md](SECURITY.md).
 
