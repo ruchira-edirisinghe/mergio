@@ -41,6 +41,61 @@
  },
  "releases": [
   {
+   "tag": "v1.9.0",
+   "date": "2026-12-06T15:28:00Z",
+   "url": "https://github.com/ruchira-edirisinghe/mergio/releases/tag/v1.9.0",
+   "notes": [
+    {
+     "title": "Stream info for every platform at once",
+     "text": "A new **Stream info** page sets your title, game, tags, description and thumbnail on Twitch, YouTube, Kick and Facebook in one go. Pick the game once and Mergio finds it on Twitch and Kick. Set YouTube's visibility, latency and DVR, save presets per game, and have them sent by themselves when you go live."
+    },
+    {
+     "title": "Follow and subscriber alerts that actually show up",
+     "text": "Sign in on the Stream info page and Twitch follows and YouTube subscribers come through as alerts. Kick follows show even when Kick leaves the name out."
+    },
+    {
+     "title": "Break screens",
+     "text": "Full-screen *Starting soon*, *Be right back* and *Thanks for watching* scenes with a countdown, the live chat, alerts that pop up and your latest supporters. Pick the screen and start the countdown from the new **Break screens** page, or pin one screen to an OBS scene."
+    },
+    {
+     "title": "Q&A, polls and giveaways on stream",
+     "text": "Viewers ask with `!q`, vote by typing a number and join with `!join`, on every platform at once. Everything shows on the new **Stage** overlay, and giveaways end with a roulette or gacha reveal."
+    },
+    {
+     "title": "Gifts that control OBS",
+     "text": "Make rules like \"a Legendary gift switches to my Celebration scene for 8 seconds\" or \"a raid shows the Confetti source\". Mergio uses OBS's built-in WebSocket server."
+    },
+    {
+     "title": "Your own sounds and GIFs",
+     "text": "Upload sounds and pictures and play them for a gift size, an alert type or a gift name."
+    },
+    {
+     "title": "Know your regulars",
+     "text": "First-time chatters get a **FIRST TIME** tag and regulars get their stream count. Click any name on Live chat for their viewer card."
+    },
+    {
+     "title": "Recap and credits roll",
+     "text": "Every stream's numbers on the new **Recap** page, with a picture, a CSV and an optional Discord post, plus a credits overlay that thanks everyone who chatted, gifted, followed or subbed."
+    },
+    {
+     "title": "Cleaner chat",
+     "text": "New filters for shouting, links, repeated messages (folded into one with ×3) and brand-new accounts."
+    },
+    {
+     "title": "Translate chat",
+     "text": "A Translate button on Live chat, or automatic translations under messages. It reads Sinhala and romanised Sinhala (\"oyata kohomada\") too."
+    },
+    {
+     "title": "Read chat aloud",
+     "text": "The chat overlay can read `!say` messages, supporters' messages or everything, with a minimum length and a cooldown."
+    },
+    {
+     "title": "7TV emotes on Kick",
+     "text": ""
+    }
+   ]
+  },
+  {
    "tag": "v1.8.0",
    "date": "2026-11-28T13:20:02Z",
    "url": "https://github.com/ruchira-edirisinghe/mergio/releases/tag/v1.8.0",
