@@ -26,6 +26,7 @@ const poll = require('./poll');
 const giveaway = require('./giveaway');
 const media = require('./media');
 const obsws = require('./obsws');
+const screens = require('./screens');
 const { checkToken: checkFacebookToken } = require('./connectors/facebook');
 const { isSea, fetchJson, log, DATA_DIR } = require('./util');
 const pkg = require('../package.json');
@@ -146,7 +147,7 @@ function pageHeaders(file, host) {
   ];
   // The control panel can't be shown inside another website (so nobody can trick you into clicking its buttons).
   // The overlays only show chat and numbers, so other tools (and the panel's previews) may still embed them.
-  const panel = !/^(overlay|alerts|viewers|followers|credits|stage)\//.test(file);
+  const panel = !/^(overlay|alerts|viewers|followers|credits|stage|screen)\//.test(file);
   if (!panel) return { 'Content-Security-Policy': csp.join('; ') };
   // The OBS docks have buttons (hide, replay): only Mergio's own pages may show them inside a frame.
   if (file.startsWith('dock/')) { csp.push("frame-ancestors 'self'"); return { 'Content-Security-Policy': csp.join('; '), 'X-Frame-Options': 'SAMEORIGIN' }; }
@@ -482,6 +483,9 @@ function createServer(manager, { onQuit }) {
           if (!r) return send(res, 404, { error: 'No such rule. Wait a moment for it to save.' });
           try { await obsws.perform(r); return send(res, 200, { ok: true }); } catch (e) { return send(res, 400, { error: e.message }); }
         }
+        // break screens: which one shows, and the countdown
+        if (p === '/api/screen' && req.method === 'GET') return send(res, 200, screens.view());
+        if (p === '/api/screen' && req.method === 'POST') return send(res, 200, screens.set(body));
         if (p === '/api/obs/docks' && req.method === 'GET') return send(res, 200, await obsdocks.status(settings.get().advanced.port));
         if (p === '/api/obs/docks' && req.method === 'POST') {
           // OBS open: Mergio waits and adds the docks the moment it closes, then tells the panel
@@ -557,6 +561,7 @@ function createServer(manager, { onQuit }) {
         : p === '/followers' || p === '/followers/' ? 'followers/index.html'
         : p === '/credits' || p === '/credits/' ? 'credits/index.html'
         : p === '/stage' || p === '/stage/' ? 'stage/index.html'
+        : p === '/screen' || p === '/screen/' ? 'screen/index.html'
         : /^\/dock\/(chat|gifts|viewers)\/?$/.test(p) ? 'dock/index.html' // the OBS docks are one page that reads its name from the link
         : p === '/phone' || p === '/phone/' ? 'phone/index.html' // the Android app's screens
         : p === '/manifest.webmanifest' ? 'dashboard/manifest.webmanifest'
@@ -602,7 +607,7 @@ function createServer(manager, { onQuit }) {
     // Overlays identify themselves so the control panel can show "Mergio is in OBS".
     const q = new URL(req.url, 'http://localhost').searchParams;
     const client = q.get('client');
-    if (['overlay', 'alerts', 'viewers', 'followers', 'stage'].includes(client)) {
+    if (['overlay', 'alerts', 'viewers', 'followers', 'stage', 'screen'].includes(client)) {
       // OBS browser sources expose window.obsstudio (sent as obs=1); the user agent is a fallback.
       ws.overlay = { kind: client === 'overlay' ? 'chat' : client, obs: q.get('obs') === '1' || /\bOBS\//.test(req.headers['user-agent'] || '') };
       if (client === 'overlay' && !settings.get().advanced.overlaySeen) settings.update({ advanced: { overlaySeen: true } });
@@ -611,11 +616,12 @@ function createServer(manager, { onQuit }) {
       if (client === 'followers') followers.refresh(false);
     }
     const dock = client === 'dock' || client === 'phone'; // both list gifts and alerts too
-    ws.send(JSON.stringify({ op: 'hello', version: pkg.version, settings: settings.publicView(), sources: manager.list(), recent: manager.recent.slice(dock ? -150 : -60), stats: stats.view(), live, stage: stage.view(), ...(dock ? { events: manager.events.slice(-200) } : {}) }));
+    ws.send(JSON.stringify({ op: 'hello', version: pkg.version, settings: settings.publicView(), sources: manager.list(), recent: manager.recent.slice(dock ? -150 : -60), stats: stats.view(), live, stage: stage.view(), screen: screens.view(), ...(dock ? { events: manager.events.slice(-200) } : {}) }));
   });
   // read chat aloud marks the messages to read before they go out
   chattts.start(manager);
   manager.on('message', m => broadcast({ op: 'msg', msg: m }));
+  screens.events.on('change', v => broadcast({ op: 'screen', screen: v }));
   manager.on('delete', d => broadcast({ op: 'delete', ...d }));
   manager.on('status', list => broadcast({ op: 'sources', sources: list }));
   updater.onChange(update => broadcast({ op: 'update', update }));
