@@ -12,6 +12,7 @@ const stats = require('./stats');
 const followers = require('./followers');
 const obsdocks = require('./obsdocks');
 const tts = require('./tts');
+const chattts = require('./chattts');
 const golive = require('./golive');
 const translate = require('./translate');
 const discord = require('./discord');
@@ -260,6 +261,13 @@ function createServer(manager, { onQuit }) {
           return send(res, 200, { ok: true });
         }
         // Read aloud: the alerts overlay asks by message id only, so the words always come from Mergio's own copy of the alert.
+        // Read chat aloud: the chat overlay asks by id for a message Mergio picked (and holds the words for)
+        if (p === '/api/tts/chat' && req.method === 'GET') {
+          const text = chattts.textFor(String(url.searchParams.get('id') || ''));
+          if (!text) return send(res, 404, { error: 'Not a message to read' });
+          const a = settings.get().alerts;
+          try { return send(res, 200, await tts.speak(text, { voice: a.ttsVoice, rate: a.ttsRate }), 'audio/wav'); } catch (e) { log('tts', `could not speak: ${e.message}`); return send(res, 503, { error: e.message, text }); }
+        }
         if (p === '/api/tts/voices' && req.method === 'GET') return send(res, 200, await tts.voices());
         if ((p === '/api/tts' || p === '/api/tts/sample') && req.method === 'GET') {
           const cur = settings.get();
@@ -575,6 +583,8 @@ function createServer(manager, { onQuit }) {
     const dock = client === 'dock' || client === 'phone'; // both list gifts and alerts too
     ws.send(JSON.stringify({ op: 'hello', version: pkg.version, settings: settings.publicView(), sources: manager.list(), recent: manager.recent.slice(dock ? -150 : -60), stats: stats.view(), live, stage: stage.view(), ...(dock ? { events: manager.events.slice(-200) } : {}) }));
   });
+  // read chat aloud marks the messages to read before they go out
+  chattts.start(manager);
   manager.on('message', m => broadcast({ op: 'msg', msg: m }));
   manager.on('delete', d => broadcast({ op: 'delete', ...d }));
   manager.on('status', list => broadcast({ op: 'sources', sources: list }));

@@ -62,6 +62,17 @@ const DEFAULTS = {
     overlay: true,              // show translations on the chat overlay (and the phone app) too
     singlish: true,             // read romanised Sinhala ("oyata kohomada") as Sinhala
   },
+  chatTts: {
+    enabled: false,             // the chat overlay reads chat messages aloud (the voice from Alerts > Read aloud)
+    who: 'command',             // command (!say …) | supporters (people who gifted, subbed or cheered) | everyone
+    command: '!say',
+    minLength: 3,               // letters a message needs to be read
+    maxLength: 150,             // longer ones are cut
+    cooldown: 15,               // seconds before the same person is read again
+    sayName: true,              // "Ann says: …"
+    skipLinks: true,
+    volume: 0.8,
+  },
   general: {
     fadeMessages: false,        // messages disappear after hideAfter seconds
     hideAfter: 30,
@@ -289,6 +300,7 @@ const RANGES = {
   golive: { delay: [0, 600, true] },
   history: { regularFrom: [2, 100, true], creditsSpeed: [0.3, 4] },
   filters: { capsPercent: [40, 100, true], capsMin: [4, 100, true], repeatWindow: [5, 600, true], newAccountDays: [1, 365, true] },
+  chatTts: { minLength: [0, 50, true], maxLength: [20, 300, true], cooldown: [0, 300, true], volume: [0, 1] },
 };
 const SOUND_TYPES = ['chime', 'coin', 'levelup', 'arcade', 'soft', 'fanfare', 'sparkle'];
 const CHOICES = {
@@ -307,6 +319,7 @@ const CHOICES = {
   giveaway: { style: ['roulette', 'gacha'], position: ['top', 'center', 'bottom'] },
   twitch: { sharedChat: ['show', 'highlight', 'hide'] },
   filters: { capsAction: ['hide', 'lower'], exempt: ['nobody', 'subs', 'vips', 'mods'] },
+  chatTts: { who: ['command', 'supporters', 'everyone'] },
   golive: { trigger: ['youtube', 'twitch', 'kick', 'tiktok', 'facebook', 'any'], statusTheme: ['thumb', 'neon', 'sunset', 'ocean', 'mono'] },
 };
 const COLOR = /^#[\da-f]{6}$/i;
@@ -363,6 +376,7 @@ function validate(s, prev = DEFAULTS) {
   s.giveaway.command = plain(s.giveaway.command, 20).split(' ')[0] || '!join';
   if (!COLOR.test(s.giveaway.accent)) s.giveaway.accent = COLOR.test(prev.giveaway?.accent) ? prev.giveaway.accent : DEFAULTS.giveaway.accent;
   if (!COLOR.test(s.polls.accent)) s.polls.accent = COLOR.test(prev.polls?.accent) ? prev.polls.accent : DEFAULTS.polls.accent;
+  s.chatTts.command = plain(s.chatTts.command, 20).split(' ')[0] || '!say';
   return s;
 }
 
