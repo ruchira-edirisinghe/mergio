@@ -1518,3 +1518,18 @@ dialog.vc { width: min(520px, calc(100vw - 32px)); }
 /* a plain text box outside a settings row (polls, giveaways) */
 .input { background: #0d0d14; color: var(--text); border: 1px solid var(--line-2); border-radius: 9px; padding: 9px 12px; outline: none; min-width: 0; width: 100%; font: inherit; }
 .input:focus { border-color: var(--accent); }
+/* Giveaways page */
+.ga-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px; margin: 6px 0 14px; }
+.ga-count b { font-size: 34px; font-weight: 900; margin-right: 8px; font-variant-numeric: tabular-nums; }
+.ga-count span { color: var(--muted); }
+.ga-winner { display: flex; align-items: center; gap: 8px; padding: 8px 14px; border-radius: 12px; background: rgba(245, 158, 11, .14); color: #fcd34d; }
+.ga-winner b { color: #fff; }
+.ga-winner svg { width: 18px; height: 18px; }
+.ga-list-h { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 18px; }
+.ga-list-h h3 { margin: 0; font-size: 14px; }
+.ga-search { max-width: 220px; padding: 6px 10px; }
+.ga-people { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; max-height: 260px; overflow: auto; }
+.ga-p { display: inline-flex; align-items: center; gap: 5px; padding: 3px 10px 3px 7px; border-radius: 99px; font-size: 13px; background: rgba(255, 255, 255, .06); }
+.ga-p svg, .ga-past svg { width: 14px; height: 14px; }
+.ga-past { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.ga-past li { display: flex; align-items: center; gap: 8px; }
