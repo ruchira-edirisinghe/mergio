@@ -491,6 +491,49 @@ console.log('Stream info');
   });
 }
 
+console.log('Stream history');
+{
+  const history = require(join(root, 'src/history.js'));
+  const msg = (name, type = 'chat', extra = {}) => ({ id: `h${Math.random()}`, platform: 'twitch', type, user: { id: name.toLowerCase(), name }, parts: [{ type: 'text', text: 'hi' }], flags: {}, ...extra });
+  history.forget();
+  test('counts a stream: messages, chatters, gifts, follows, the biggest gift', () => {
+    for (const n of ['Ann', 'Ann', 'Bob']) history.observe(msg(n));
+    history.observe(msg('Cat', 'follow', { event: { kind: 'follow', title: 'followed' } }));
+    history.observe(msg('Bob', 'cheer', { event: { kind: 'cheer', title: 'cheered', amount: '500 Bits', value: 5 } }));
+    const s = history.latest();
+    assert.equal(s.messages, 3);
+    assert.equal(s.chatterCount, 2);
+    assert.equal(s.topChatters[0].name, 'Ann');
+    assert.equal(s.followers[0].name, 'Cat');
+    assert.equal(s.biggest.name, 'Bob');
+  });
+  test('no FIRST TIME tags during the very first stream', () => {
+    const m = msg('Dan'); history.observe(m);
+    assert.equal(m.flags.visit, undefined);
+  });
+  test('test messages are not counted', () => { const n = history.latest().messages; history.observe(msg('Eve', 'chat', { flags: { test: true } })); assert.equal(history.latest().messages, n); });
+  test('the next stream tags first-timers and regulars', () => {
+    history.maybeEnd(true);
+    const neu = msg('Newbie'); history.observe(neu);
+    assert.deepEqual(neu.flags.visit, { first: true });
+    const again = msg('Ann'); history.observe(again);
+    assert.equal(again.flags.visit, undefined, 'a 2nd stream is below regularFrom (3)');
+    history.maybeEnd(true);
+    const third = msg('Ann'); history.observe(third);
+    assert.deepEqual(third.flags.visit, { streams: 3 });
+    const second = msg('Ann'); history.observe(second);
+    assert.equal(second.flags.visit, undefined, 'only their first message of a stream');
+  });
+  test('viewer card adds up every stream', () => {
+    const v = history.viewer('twitch', 'ann');
+    assert.equal(v.streams, 3);
+    assert.equal(v.messages, 5);
+    assert.equal(v.thisStream, 2);
+  });
+  test('CSV quotes names', () => assert.match(history.csv(history.summary({ ...history.get(history.list()[0].id), start: 0, end: 1, chatters: {}, gifters: {}, followers: [{ n: 'A "q"', p: 'kick' }], subs: [], firstTimers: [], peaks: {}, perPlatform: {} })), /"A ""q"""/));
+  history.forget();
+}
+
 console.log('Local server security');
 {
   const http = require('node:http');
