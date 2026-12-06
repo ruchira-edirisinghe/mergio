@@ -511,6 +511,7 @@
       if (d.op === 'poll') emit('poll', d.poll);
       if (d.op === 'giveaway') emit('giveaway', d.giveaway);
       if (d.op === 'obsws') emit('obsws', d.obsws);
+      if ((d.op === 'screen' || d.op === 'hello') && d.screen) { MG.screen = d.screen; emit('screen', d.screen); }
       if (d.op === 'stats') { MG.st.stats = d.stats; emit('stats', d.stats); }
       if (d.op === 'overlays') { MG.overlays = { count: d.count, obs: d.obs, alerts: d.alerts || { count: 0, obs: false }, viewers: d.viewers || { count: 0, obs: false }, followers: d.followers || { count: 0, obs: false }, stage: d.stage || { count: 0, obs: false } }; if (d.count) MG.st.settings.advanced.overlaySeen = true; emit('overlays'); renderNav(); }
     };
