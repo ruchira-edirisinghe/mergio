@@ -191,7 +191,8 @@ class KickConnector extends Connector {
       }
       case 'App\\Events\\FollowersUpdated':
         this.setFollowers(d.followersCount ?? d.followers_count);
-        if (d.followed && d.username) return this.push({ type: 'follow', user: this.simpleUser(d.username), event: { kind: 'follow', title: 'followed', color: KICK_GREEN } });
+        // Kick often leaves the name out of this event now: still a new follower, so the alert says "Someone"
+        if (d.followed) return this.push({ type: 'follow', user: d.username ? this.simpleUser(d.username) : { name: 'Someone', login: '' }, event: { kind: 'follow', title: 'followed', color: KICK_GREEN } });
         return;
       case 'App\\Events\\StreamerIsLive':
         setTimeout(() => this.lookViewers().catch(() => {}), 5000);
