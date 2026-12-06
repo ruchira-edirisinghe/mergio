@@ -1428,3 +1428,7 @@ details.fold > summary > svg { width: 18px; height: 18px; color: var(--muted); f
 .si-app-f input { background: #0d0d14; border: 1px solid var(--line-2); border-radius: 9px; padding: 7px 10px; outline: none; min-width: 0; }
 .si-app-f input:focus { border-color: var(--accent); }
 .f.wide .si-tags input[type=text], .f.wide .si-title input[type=text] { margin-top: 0; }
+.si-fa { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: var(--muted); }
+.si-fa svg { width: 13px; height: 13px; }
+.si-fa.ok { color: #86efac; }
+.si-fa.warn { color: #fcd34d; }
