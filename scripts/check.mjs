@@ -456,6 +456,41 @@ console.log('Go-live post');
   fakeDiscord.close();
 }
 
+console.log('Stream info');
+{
+  const stream = require(join(root, 'src/stream/index.js'));
+  const twitchApi = require(join(root, 'src/stream/twitch.js'));
+  const ytApi = require(join(root, 'src/stream/youtube.js'));
+  const base = stream.cleanInfo({ title: 'Ranked {game}', description: 'Chill', tags: ['English', 'Chill Vibes', 'FPS!'],
+    game: { name: 'Grand Theft Auto V', twitch: { id: '32982', name: 'Grand Theft Auto V' }, kick: { id: '5', name: 'GTA V' } } });
+  test('keeps the form well formed', () => {
+    const i = stream.cleanInfo({ title: 'a\nb', youtube: { privacy: 'secret', latency: 'ultraLow', categoryId: '999' }, game: { twitch: { id: 'x' } }, tags: 'a, b ,,c' });
+    assert.equal(i.title, 'a b');
+    assert.equal(i.youtube.privacy, 'public');
+    assert.equal(i.youtube.latency, 'ultraLow');
+    assert.equal(i.youtube.categoryId, '20');
+    assert.equal(i.game.twitch, null);
+    assert.deepEqual(i.tags, ['a', 'b', 'c']);
+  });
+  test('fills {game} into the title', () => assert.equal(stream.forPlatform('twitch', base).title, 'Ranked Grand Theft Auto V'));
+  test('a title of its own for one platform', () => assert.equal(stream.forPlatform('kick', { ...base, titles: { ...base.titles, kick: 'Kick only' } }).title, 'Kick only'));
+  test('each platform gets its own game', () => { assert.equal(stream.forPlatform('twitch', base).game.id, '32982'); assert.equal(stream.forPlatform('kick', base).game.id, '5'); });
+  test('YouTube gets the game as a tag (no game field)', () => assert.deepEqual(stream.forPlatform('youtube', base).tags.slice(0, 2), ['Grand Theft Auto V', 'English']));
+  test('YouTube game in the title only when the title lacks it', () => {
+    const t = stream.cleanInfo({ ...base, title: 'Ranked', youtube: { gameIn: 'title' } });
+    assert.equal(stream.forPlatform('youtube', t).title, 'Ranked | Grand Theft Auto V');
+    assert.equal(stream.forPlatform('youtube', { ...t, title: 'Ranked Grand Theft Auto V' }).title, 'Ranked Grand Theft Auto V');
+  });
+  test('Twitch tags: letters and numbers, 25 long, 10 at most', () => {
+    assert.deepEqual(twitchApi.cleanTags(['Chill Vibes', 'FPS!', 'fps', 'x'.repeat(30)]), ['ChillVibes', 'FPS', 'x'.repeat(25)]);
+    assert.equal(twitchApi.cleanTags(Array.from({ length: 15 }, (_, i) => `t${i}`)).length, 10);
+  });
+  test('YouTube tags stay under 500 letters', () => {
+    const tags = ytApi.cleanTags(Array.from({ length: 40 }, (_, i) => `tag number ${i}`));
+    assert.ok(tags.join(',').length + tags.filter(t => t.includes(' ')).length * 2 <= 500);
+  });
+}
+
 console.log('Local server security');
 {
   const http = require('node:http');
