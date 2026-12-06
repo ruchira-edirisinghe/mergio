@@ -55,6 +55,14 @@ function twitchStop() {
   tw.ws = null; tw.session = '';
 }
 
+/** Twitch's "move to this server" link: only ever another Twitch EventSub server. */
+function twitchReconnectUrl(u) {
+  try {
+    const url = new URL(String(u));
+    return url.protocol === 'wss:' && (url.hostname === 'twitch.tv' || url.hostname.endsWith('.twitch.tv')) ? url.href : '';
+  } catch { return ''; }
+}
+
 function twitchConnect(url = EVENTSUB) {
   twitchStop();
   if (!twitchWanted()) { tw.status = auth.account('twitch') && !auth.account('twitch').scope.includes('moderator:read:followers') ? 'needs-signin' : 'off'; return; }
@@ -79,7 +87,7 @@ function twitchConnect(url = EVENTSUB) {
       try { await subscribe(tw.session); tw.attempt = 0; tw.status = 'on'; tw.error = ''; log('follows', 'listening for new Twitch followers'); }
       catch (e) { tw.status = 'error'; tw.error = e.message; log('follows', `Twitch follow alerts: ${e.message}`); if (e.signedOut) return twitchStop(); retry(); }
     } else if (type === 'session_keepalive') alive(10);
-    else if (type === 'session_reconnect') { const next = m.payload.session.reconnect_url; if (/^wss:\/\//.test(next)) twitchConnect(next); }
+    else if (type === 'session_reconnect') { const next = twitchReconnectUrl(m.payload.session.reconnect_url); if (next) twitchConnect(next); }
     else if (type === 'notification' && m.metadata.subscription_type === 'channel.follow') {
       alive(10);
       const e = m.payload.event;
