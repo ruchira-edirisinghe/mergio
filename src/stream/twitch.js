@@ -9,7 +9,8 @@ const { log } = require('../util');
 
 const ID = process.env.MERGIO_TWITCH_ID || 'https://id.twitch.tv/oauth2';
 const HELIX = process.env.MERGIO_TWITCH_API || 'https://api.twitch.tv/helix';
-const SCOPES = 'channel:manage:broadcast';
+// change the channel; read new followers for follow alerts (Twitch only tells signed-in apps)
+const SCOPES = 'channel:manage:broadcast moderator:read:followers';
 const LIMITS = { title: 140, tags: 10, tag: 25 };
 
 /* ---------- signing in ---------- */
@@ -119,4 +120,4 @@ async function searchGames(q) {
   return (r.data || []).map(g => ({ id: String(g.id), name: g.name, picture: String(g.box_art_url || '').replace('{width}x{height}', '52x72').replace(/-\d+x\d+(\.\w+)$/, '-52x72$1') }));
 }
 
-module.exports = { id: 'twitch', LIMITS, signIn, stopSignIn, signInView, signOut, current, apply, searchGames, cleanTags };
+module.exports = { id: 'twitch', LIMITS, refresher, signIn, stopSignIn, signInView, signOut, current, apply, searchGames, cleanTags };

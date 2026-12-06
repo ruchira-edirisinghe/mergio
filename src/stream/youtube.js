@@ -203,4 +203,4 @@ async function apply(info) {
 
 const studioLink = id => (id ? `https://studio.youtube.com/video/${encodeURIComponent(id)}/livestreaming` : 'https://studio.youtube.com/channel/UC/livestreaming');
 
-module.exports = { id: 'youtube', LIMITS, CATEGORIES, PRIVACY, LATENCY, signInUrl, callback, signOut, current, apply, cleanTags, studioLink };
+module.exports = { id: 'youtube', LIMITS, refresher, CATEGORIES, PRIVACY, LATENCY, signInUrl, callback, signOut, current, apply, cleanTags, studioLink };
