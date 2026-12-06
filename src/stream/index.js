@@ -253,7 +253,7 @@ function check(markOnly = false) {
   for (const s of settings.get().sources) {
     const c = manager.running.get(s.id);
     const p = s.platform;
-    if (!c || s.enabled === false || !APIS[p] || !ready(p)) continue;
+    if (!c || s.enabled === false || !Object.hasOwn(store.lastLive, p) || !ready(p)) continue;
     const info = c.liveInfo?.();
     if (!info) continue;
     if (p !== 'youtube' && !info.started) continue;
