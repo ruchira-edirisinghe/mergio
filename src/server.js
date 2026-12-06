@@ -20,6 +20,7 @@ const history = require('./history');
 const recap = require('./recap');
 const stage = require('./stage');
 const qna = require('./qna');
+const poll = require('./poll');
 const { checkToken: checkFacebookToken } = require('./connectors/facebook');
 const { isSea, fetchJson, log, DATA_DIR } = require('./util');
 const pkg = require('../package.json');
@@ -426,6 +427,16 @@ function createServer(manager, { onQuit }) {
           if (body.show) qna.show(it.id);
           return send(res, 200, qna.view());
         }
+        // polls: start one, end it early, hide or show the result, clear it
+        if (p === '/api/poll' && req.method === 'GET') return send(res, 200, poll.view());
+        if (p === '/api/poll/start' && req.method === 'POST') {
+          if (!settings.get().polls.enabled) return send(res, 400, { error: 'Turn on polls first.' });
+          try { return send(res, 200, poll.startPoll(body)); } catch (e) { return send(res, 400, { error: e.message }); }
+        }
+        if (p === '/api/poll/end' && req.method === 'POST') return send(res, 200, poll.end());
+        if (p === '/api/poll/hide' && req.method === 'POST') return send(res, 200, poll.hide());
+        if (p === '/api/poll/show' && req.method === 'POST') return send(res, 200, poll.show());
+        if (p === '/api/poll/clear' && req.method === 'POST') return send(res, 200, poll.clear());
         if (p === '/api/obs/docks' && req.method === 'GET') return send(res, 200, await obsdocks.status(settings.get().advanced.port));
         if (p === '/api/obs/docks' && req.method === 'POST') {
           // OBS open: Mergio waits and adds the docks the moment it closes, then tells the panel
@@ -553,6 +564,8 @@ function createServer(manager, { onQuit }) {
   stage.events.on('change', view => broadcast({ op: 'stage', stage: view }));
   qna.events.on('change', view => broadcast({ op: 'qna', qna: view }));
   qna.start(manager);
+  poll.events.on('change', view => broadcast({ op: 'poll', poll: view }));
+  poll.start(manager);
   // follower counts are looked up only while an overlay or the Follower goals page shows them
   followers.start(() => overlayStatus().followers.count > 0);
   // the go-live post watches the chats; the control panel hears about countdowns and posts

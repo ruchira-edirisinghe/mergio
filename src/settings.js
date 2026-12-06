@@ -127,6 +127,15 @@ const DEFAULTS = {
     size: 1,
     accent: '#8b5cf6',
   },
+  polls: {
+    enabled: false,             // count votes (1, 2, 3… or !vote 2) from every chat
+    showFor: 15,                // seconds the result stays on the Stage overlay after a poll ends (0 = until you hide it)
+    showCounts: true,           // vote numbers next to the percentages
+    hideVotes: true,            // keep "1", "2"… off the chat overlay while a poll is open
+    position: 'top',            // top | center | bottom of the Stage overlay
+    size: 1,
+    accent: '#22d3ee',
+  },
   viewers: {
     style: 'pill',              // pill | glass | neon | broadcast | minimal
     layout: 'row',              // line | row | column (one line, side by side and wrapping, or under each other)
@@ -260,6 +269,7 @@ const RANGES = {
     goalTiktok: [0, 1e9, true], goalFacebook: [0, 1e9, true], goalTotal: [0, 1e9, true] },
   tiktok: { minGiftDiamonds: [0, 100000, true] },
   qna: { showFor: [0, 300, true], size: [0.6, 2] },
+  polls: { showFor: [0, 300, true], size: [0.6, 2] },
   golive: { delay: [0, 600, true] },
   history: { regularFrom: [2, 100, true], creditsSpeed: [0.3, 4] },
   filters: { capsPercent: [40, 100, true], capsMin: [4, 100, true], repeatWindow: [5, 600, true], newAccountDays: [1, 365, true] },
@@ -276,6 +286,7 @@ const CHOICES = {
   viewers: { style: ['pill', 'glass', 'neon', 'broadcast', 'minimal'], layout: ['line', 'row', 'column'], align: ['left', 'center', 'right'], numberFormat: ['full', 'short'] },
   followers: { style: ['panel', 'line', 'cards', 'neon', 'bars'], layout: ['line', 'row', 'column'], align: ['left', 'center', 'right'] },
   qna: { position: ['top', 'center', 'bottom'] },
+  polls: { position: ['top', 'center', 'bottom'] },
   twitch: { sharedChat: ['show', 'highlight', 'hide'] },
   filters: { capsAction: ['hide', 'lower'], exempt: ['nobody', 'subs', 'vips', 'mods'] },
   golive: { trigger: ['youtube', 'twitch', 'kick', 'tiktok', 'facebook', 'any'], statusTheme: ['thumb', 'neon', 'sunset', 'ocean', 'mono'] },
@@ -331,6 +342,7 @@ function validate(s, prev = DEFAULTS) {
   const q = s.qna;
   q.command = plain(q.command, 20).split(' ')[0];
   if (!COLOR.test(q.accent)) q.accent = COLOR.test(prev.qna?.accent) ? prev.qna.accent : DEFAULTS.qna.accent;
+  if (!COLOR.test(s.polls.accent)) s.polls.accent = COLOR.test(prev.polls?.accent) ? prev.polls.accent : DEFAULTS.polls.accent;
   return s;
 }
 
