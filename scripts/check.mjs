@@ -603,6 +603,51 @@ console.log('Chat filters');
   });
 }
 
+console.log('Q&A');
+{
+  const qna = require(join(root, 'src/qna.js'));
+  const stage = require(join(root, 'src/stage.js'));
+  let n = 0;
+  const chat = (name, text) => ({ id: `qa${n++}`, platform: 'twitch', type: 'chat', time: Date.now(), user: { name, avatar: '' }, parts: [{ type: 'text', text }], flags: {} });
+  test('questions come from the command, or a question mark when that is on', () => {
+    const Q = { command: '!q', questionMarks: false };
+    assert.equal(qna.question('!q how are you', Q), 'how are you');
+    assert.equal(qna.question('!Q How are you', Q), 'How are you');
+    assert.equal(qna.question('how long have you been live?', Q), '');
+    assert.equal(qna.question('!quit', Q), '');
+    assert.equal(qna.question('how long have you been live?', { ...Q, questionMarks: true }), 'how long have you been live?');
+    assert.equal(qna.question('!so who?', { ...Q, questionMarks: true }), '');
+  });
+  test('the queue fills only while Q&A is on, without doubles or filtered messages', () => {
+    qna.clear();
+    settings.update({ qna: { enabled: false, command: '!q', questionMarks: false } });
+    qna.onMessage(chat('Ann', '!q one?'));
+    assert.equal(qna.view().queue.length, 0);
+    settings.update({ qna: { enabled: true } });
+    qna.onMessage(chat('Ann', '!q one?'));
+    qna.onMessage(chat('Ann', '!q one?'));
+    const bad = chat('Bob', '!q spam.xyz'); bad.flags.filtered = 'link'; qna.onMessage(bad);
+    qna.onMessage(chat('Cy', 'hello'));
+    assert.deepEqual(qna.view().queue.map(q => q.text), ['one?']);
+  });
+  test('showing a question puts it on the stage; done takes it off', () => {
+    const id = qna.view().queue[0].id;
+    qna.show(id);
+    assert.equal(stage.get('qna').text, 'one?');
+    assert.equal(qna.view().shown, id);
+    qna.done(id);
+    assert.equal(stage.get('qna'), null);
+    assert.equal(qna.view().queue.length, 0);
+    settings.update({ qna: { enabled: false } });
+  });
+  test('Q&A settings stay valid', () => {
+    const s = settings.update({ qna: { command: '  !ask me  ', accent: 'red', position: 'left', showFor: 9999 } });
+    assert.equal(s.qna.command, '!ask'); assert.equal(s.qna.accent, '#8b5cf6');
+    assert.equal(s.qna.position, 'bottom'); assert.equal(s.qna.showFor, 300);
+    settings.update({ qna: { command: '!q' } });
+  });
+}
+
 console.log('Local server security');
 {
   const http = require('node:http');

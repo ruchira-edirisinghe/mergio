@@ -1,0 +1,35 @@
+/* Mergio Stage overlay: transparent, 1920x1080, widgets in three places. */
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: transparent; overflow: hidden; }
+html.bg body { background: radial-gradient(circle at 30% 20%, #2a1d55, #0b0a14 70%); }
+body { font-family: 'Segoe UI', system-ui, sans-serif; color: #fff; }
+#stage { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; transform-origin: 0 0; display: flex; flex-direction: column; justify-content: space-between; padding: 48px 64px; pointer-events: none; }
+.slot { display: flex; flex-direction: column; align-items: center; gap: 24px; min-height: 0; }
+.slot.center { flex: 1; justify-content: center; }
+.slot.bottom { justify-content: flex-end; }
+
+.w { transition: transform .55s cubic-bezier(.2, .9, .25, 1.15), opacity .4s ease; opacity: 0; transform: translateY(40px) scale(.96); }
+.slot.top .w { transform: translateY(-40px) scale(.96); }
+.w.in { opacity: 1; transform: none; }
+.w.out { opacity: 0; transform: translateY(24px) scale(.97); transition-duration: .4s; transition-timing-function: ease-in; }
+@media (prefers-reduced-motion: reduce) { .w, .w.in, .w.out { transition: opacity .2s; transform: none; } }
+
+/* ---------- Q&A question ---------- */
+.qna {
+  --size: 1;
+  position: relative; width: min(1180px, 92vw); font-size: calc(30px * var(--size));
+  padding: 1.05em 1.3em 1em 1.5em; border-radius: 26px;
+  background: linear-gradient(135deg, rgba(20, 16, 36, .92), rgba(10, 9, 20, .9));
+  box-shadow: 0 24px 60px rgba(0, 0, 0, .45), inset 0 0 0 1px rgba(255, 255, 255, .08);
+  overflow: hidden;
+}
+.qna::before { content: ''; position: absolute; inset: 0 auto 0 0; width: 8px; background: linear-gradient(var(--accent), var(--pc)); }
+.qna::after { content: ''; position: absolute; right: -120px; top: -160px; width: 420px; height: 420px; border-radius: 50%; background: radial-gradient(var(--accent), transparent 65%); opacity: .28; }
+.q-label { display: inline-flex; align-items: center; gap: .4em; padding: .22em .7em .22em .5em; border-radius: 99px; font-size: .5em; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; background: var(--accent); }
+.q-ic svg { width: 1.2em; height: 1.2em; display: block; }
+.q-text { position: relative; margin: .5em 0 .55em; font-size: 1.18em; font-weight: 700; line-height: 1.28; text-wrap: balance; overflow-wrap: anywhere; }
+.q-who { position: relative; display: flex; align-items: center; gap: .45em; font-size: .62em; color: #d9d4f2; }
+.q-who .av { width: 1.8em; height: 1.8em; border-radius: 50%; object-fit: cover; box-shadow: 0 0 0 2px var(--pc); }
+.q-plat { display: inline-flex; color: var(--pc); }
+.q-plat svg { width: 1.1em; height: 1.1em; display: block; fill: currentColor; }
+.q-who b { font-weight: 700; color: #fff; }
