@@ -534,6 +534,17 @@ console.log('Stream history');
   history.forget();
 }
 
+console.log('Recap');
+{
+  const recap = require(join(root, 'src/recap.js'));
+  test('duration in hours and minutes', () => { assert.equal(recap.duration(134 * 60000), '2h 14m'); assert.equal(recap.duration(5 * 60000), '5m'); });
+  test('lines with nothing to fill in are left out', () => {
+    const s = { duration: 3600000, messages: 1203, chatterCount: 40, peakTotal: 0, peaks: {}, topChatters: [{ name: 'Ann', count: 9 }], topGifters: [], followers: [], subs: [], biggest: null, firstTimers: [] };
+    const t = recap.render('Thanks for {duration}!\nPeak {peak}\nTop: {topChatters}\nGifters: {topGifters}', recap.vars(s));
+    assert.equal(t, 'Thanks for 1h 0m!\nTop: Ann (9)');
+  });
+}
+
 console.log('Local server security');
 {
   const http = require('node:http');
