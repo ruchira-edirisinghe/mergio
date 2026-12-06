@@ -33,7 +33,7 @@
   /** One message, laid out like the overlay: the picture in its own column, then the name line and the message. */
   function item(m) {
     const head = h('div', { class: 'fh' }, h('span', { class: 'p' }, icon(m.platform)));
-    const nm = h('b', { text: m.user.name }); nm.style.color = readable(m.user.color);
+    const nm = h('b', { text: m.user.name, class: 'who', title: 'See this viewer', role: 'button', tabindex: '0', onclick: e => { e.stopPropagation(); MG.viewerCard(m); }, onkeydown: e => { if (e.key === 'Enter') { e.stopPropagation(); MG.viewerCard(m); } } }); nm.style.color = readable(m.user.color);
     head.append(nm, h('time', { text: new Date(m.time).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) }));
     const t = h('div', { class: 't' });
     if (m.event && m.type !== 'chat') { const ev = h('span', { class: 'ev', text: eventText(m.event) }); if (m.event.color) ev.style.setProperty('--evc', m.event.color); if (/^https:\/\//.test(m.event.image || '')) ev.prepend(h('img', { class: 'e', src: m.event.image, alt: '', referrerpolicy: 'no-referrer' })); t.append(ev); }

@@ -54,6 +54,9 @@ const t = text => [{ type: 'text', text }];
 
 function make(kind) {
   const base = { id: uid('test'), sourceId: 'test', time: Date.now(), flags: { test: true } };
+  // now and then a sample first-timer or regular, so the tags show in the preview
+  const r = Math.random();
+  if (r < 0.15) base.flags.visit = { first: true }; else if (r < 0.3) base.flags.visit = { streams: 3 + Math.floor(Math.random() * 40) };
   const emote = { type: 'emote', name: 'Kappa', url: 'https://static-cdn.jtvnw.net/emoticons/v2/25/default/dark/2.0' };
   switch (kind) {
     case 'twitch': return { ...base, platform: 'twitch', channel: 'twitch', type: 'chat', user: user('twitch', { badges: [{ id: 'subscriber', title: 'Subscriber', img: 'https://static-cdn.jtvnw.net/badges/v1/5d9f2208-5dd8-11e7-8513-2ff4adfae661/2' }], roles: { sub: true } }), parts: [...t(pick(LINES) + ' '), emote] };
