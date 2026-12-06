@@ -1,7 +1,7 @@
 'use strict';
 const WebSocket = require('ws');
-const { Connector, textParts } = require('./base');
-const { curlJson, backoff, log } = require('../util');
+const { Connector, textParts, applyWordEmotes } = require('./base');
+const { curlJson, fetchJson, backoff, log } = require('../util');
 const { kickGiftImage } = require('../gifts');
 
 /* Kick's realtime service is Centrifugo (it replaced Pusher). Guests get a short-lived token from Kick's web API. */
@@ -10,6 +10,20 @@ const DEFAULT_WS = 'wss://realtime.us-east-1.platform.kick.com/connection/websoc
 const KICK_GREEN = '#53fc18';
 
 /** "[emote:37226:KEKW] hello" -> parts */
+/* 7TV emotes on Kick: the global set (cached once) plus the channel's own set, by the Kick user id.
+   (BTTV and FFZ are Twitch-only.) */
+const sevenTv = e => `https:${e.data.host.url}/2x.webp`;
+let globalSevenTv = null;
+async function loadSevenTv(userId) {
+  globalSevenTv ||= fetchJson('https://7tv.io/v3/emote-sets/global').then(set => new Map((set.emotes || []).map(e => [e.name, sevenTv(e)]))).catch(() => { globalSevenTv = null; return new Map(); });
+  const map = new Map(await globalSevenTv);
+  if (userId) {
+    try { const r = await fetchJson(`https://7tv.io/v3/users/kick/${encodeURIComponent(userId)}`); for (const e of r.emote_set?.emotes || []) map.set(e.name, sevenTv(e)); }
+    catch { /* no 7TV account for this channel: the global set only */ }
+  }
+  return map;
+}
+
 function kickParts(content = '') {
   const parts = [];
   const re = /\[emote:(\d+):([^\]]*)\]/g;
@@ -83,6 +97,7 @@ class KickConnector extends Connector {
       this.channel = ch;
       this.channelName = ch.user?.username || ch.slug;
       this.subBadges = (ch.subscriber_badges || []).sort((a, b) => a.months - b.months);
+      if (this.ctx.settings().kick.thirdPartyEmotes && !this.sevenTv) loadSevenTv(ch.user_id || ch.user?.id).then(m => { this.sevenTv = m; }).catch(() => {});
     } catch (e) {
       this.state = 'error';
       return this.retry(`Kick lookup failed: ${e.message}`);
@@ -163,7 +178,9 @@ class KickConnector extends Connector {
       case 'App\\Events\\ChatMessageEvent': {
         const flags = {};
         if (d.type === 'reply' && d.metadata?.original_sender) flags.reply = { name: d.metadata.original_sender.username, text: d.metadata.original_message?.content || '' };
-        return this.push({ id: d.id, time: Date.parse(d.created_at) || Date.now(), user: this.user(d.sender), parts: kickParts(d.content), flags });
+        let parts = kickParts(d.content);
+        if (this.sevenTv?.size && this.ctx.settings().kick.thirdPartyEmotes) parts = applyWordEmotes(parts, this.sevenTv);
+        return this.push({ id: d.id, time: Date.parse(d.created_at) || Date.now(), user: this.user(d.sender), parts, flags });
       }
       case 'App\\Events\\MessageDeletedEvent': return this.emit('delete', { ids: [d.message?.id] });
       case 'App\\Events\\UserBannedEvent': return this.emit('delete', { userId: String(d.user?.id || '') });
