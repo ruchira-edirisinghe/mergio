@@ -508,6 +508,7 @@
       if (d.op === 'golive') emit('golive', d.golive);
       if (d.op === 'stream') emit('stream', d);
       if (d.op === 'qna') emit('qna', d.qna);
+      if (d.op === 'poll') emit('poll', d.poll);
       if (d.op === 'stats') { MG.st.stats = d.stats; emit('stats', d.stats); }
       if (d.op === 'overlays') { MG.overlays = { count: d.count, obs: d.obs, alerts: d.alerts || { count: 0, obs: false }, viewers: d.viewers || { count: 0, obs: false }, followers: d.followers || { count: 0, obs: false }, stage: d.stage || { count: 0, obs: false } }; if (d.count) MG.st.settings.advanced.overlaySeen = true; emit('overlays'); renderNav(); }
     };
