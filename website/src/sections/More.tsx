@@ -1,14 +1,16 @@
 import { useState } from 'react';
-import { Bookmark, Clapperboard, ImagePlus, Megaphone, Smartphone, Eye, EyeOff, Filter, Package, Pause, Pin, Speech, Timer, Volume2, Gift, Info, Languages, Layers, Lock, Palette, PanelRight, Radar, RefreshCw, Rows3, ShieldCheck, Smile, Sparkles, Target, Trophy, Zap, Plus, type LucideIcon } from 'lucide-react';
+import { BadgeCheck, Bell, Film, MessageCircleQuestion, MonitorPlay, Music, PenLine, ScrollText, Ticket, Vote, Bookmark, Clapperboard, ImagePlus, Megaphone, Smartphone, Eye, EyeOff, Filter, Package, Pause, Pin, Speech, Timer, Volume2, Gift, Info, Languages, Layers, Lock, Palette, PanelRight, Radar, RefreshCw, Rows3, ShieldCheck, Smile, Sparkles, Target, Trophy, Zap, Plus, type LucideIcon } from 'lucide-react';
 import { Reveal } from '../components/Reveal';
 import { Eyebrow } from '../components/ui';
 import { readme } from '../lib/links';
 
 const ROW_A: [LucideIcon, string][] = [
+  [Timer, 'Starting soon & BRB screens'], [Vote, 'Polls on every platform'], [Ticket, 'Giveaways with a reveal'], [MessageCircleQuestion, 'Q&A on stream'], [PenLine, 'One title for every platform'], [MonitorPlay, 'Gifts that switch OBS scenes'], [Music, 'Your own sounds & GIFs'],
   [Megaphone, 'Go-live post to Discord'], [Clapperboard, 'Live card with thumbnail'], [ImagePlus, 'WhatsApp status picture'], [Smartphone, 'Android app'], [Sparkles, 'Fifteen alert themes'], [Trophy, 'Gift rarity & levels'], [Radar, 'Auto-connect'], [Gift, 'Every alert type'], [Smile, '7TV, BTTV & FFZ emotes'],
   [Palette, 'Any Google Font'], [Eye, 'Viewer count'], [Target, 'Follower goals'], [Languages, 'Any language'], [Bookmark, 'Three saved looks'], [Package, 'Ten matching packs'], [Pause, 'Pause & skip alerts'],
 ];
 const ROW_B: [LucideIcon, string][] = [
+  [BadgeCheck, 'First-timer & regulars tags'], [ScrollText, 'Stream recap'], [Film, 'Credits roll'], [Languages, 'Translate, Sinhala too'], [Speech, 'Read chat aloud'], [Filter, 'Caps, link & repeat filters'], [Bell, 'Follow & sub alerts'],
   [PanelRight, 'OBS docks in one click'], [Speech, 'Read aloud, offline'], [Volume2, 'A sound for each tier'], [Timer, 'Space between alerts'], [Pin, 'Pin a message'], [EyeOff, 'Hide any message'], [Rows3, 'Counters in one line'], [Zap, 'Instant updates'], [ShieldCheck, 'Moderation sync'], [Filter, 'Bot & word filters'],
   [Info, 'Plain-words tips'], [RefreshCw, 'Updates itself'], [Layers, 'A look per scene'], [Lock, 'Private, no cloud'],
 ];
@@ -57,11 +59,13 @@ export const FAQ: [string, string][] = [
   ['Can it show my viewers and follower goals?', 'Yes. The viewer count and follower goal overlays add up every platform live, can sit in one line, and show only the numbers you pick.'],
   ['Can I take a message off the stream?', 'Yes. In Live chat, hide any message from the overlay in one click, or keep only the ones you pick and clear the rest.'],
   ['Is Mergio hosted online?', 'No. Mergio is an app on your own PC, not a website or a service. Your settings, saved looks and keys stay in one file on your computer, and there are no Mergio servers or accounts.'],
-  ['Where does my chat go?', 'Nowhere. Mergio reads it straight from each platform and shows it live on your overlay. Chat is never saved, and there is no telemetry and no cloud.'],
+  ['Where does my chat go?', 'Nowhere. Mergio reads it straight from each platform and shows it live on your overlay. Messages are never saved. To spot regulars and make your recap, Mergio remembers names and counts (who chatted, gifted or followed) on your computer only, and you can switch that off or forget it all in one click. There is no telemetry and no cloud.'],
   ['Will it slow down my stream?', 'No. Mergio uses under 100 MB of memory and almost no CPU while it waits, so your game and your stream keep the power.'],
   ['Does read aloud send my chat anywhere?', 'No. It uses the voices already on your computer and works offline. The audio is made on your PC and never saved or sent, and messages with a blocked word are never read.'],
   ['Is it safe?', "Mergio only listens on your own PC, and websites you visit can't talk to it. Your keys never reach the overlays, chat is always shown as plain text, and updates are checked before they install. The security policy, linked at the bottom of this page, has the details."],
   ['Can it tell my Discord that I’m live?', 'Yes. When your stream starts, your own Discord bot posts the link to the stream itself, with a card showing its thumbnail, the title, every place you’re live and your channel names. Pick the channels by name, ID or link, and the role to ping. It posts once per stream. For WhatsApp, Mergio makes a status picture with all your streams, and the phone app puts it on your status in one tap.'],
+  ['Can Mergio change my stream title and game?', 'Yes. On the Stream info page, sign in to Twitch, YouTube or Kick (or use your Facebook Page token) and send one title, game, tags and thumbnail to all of them at once, or by themselves when you go live. Sign-ins are saved only on your computer, and signing in also brings Twitch follow and YouTube subscriber alerts.'],
+  ['Does translate send my chat anywhere?', 'Only the messages you translate. When you press Translate, or switch on automatic translation, that message is sent to Google Translate to be translated. Nothing else is sent, and translation is off until you turn it on.'],
   ['Is there a phone app?', "Yes, for Android. It runs Mergio on the phone itself, so you can read your live chat anywhere, even with your PC off. Download the .apk from GitHub and open it on your phone. Kick doesn't work on the phone yet."],
   ['How do I update?', 'Mergio tells you when a new version is out. On Windows, one click downloads it, installs it and opens Mergio again.'],
 ];
