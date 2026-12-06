@@ -136,6 +136,14 @@ const DEFAULTS = {
     size: 1,
     accent: '#22d3ee',
   },
+  giveaway: {
+    enabled: false,             // let viewers join giveaways from every chat
+    command: '!join',
+    style: 'roulette',          // roulette (a strip of names that slows down on the winner) | gacha (a capsule that bursts open)
+    position: 'center',         // top | center | bottom of the Stage overlay
+    size: 1,
+    accent: '#f59e0b',
+  },
   viewers: {
     style: 'pill',              // pill | glass | neon | broadcast | minimal
     layout: 'row',              // line | row | column (one line, side by side and wrapping, or under each other)
@@ -270,6 +278,7 @@ const RANGES = {
   tiktok: { minGiftDiamonds: [0, 100000, true] },
   qna: { showFor: [0, 300, true], size: [0.6, 2] },
   polls: { showFor: [0, 300, true], size: [0.6, 2] },
+  giveaway: { size: [0.6, 2] },
   golive: { delay: [0, 600, true] },
   history: { regularFrom: [2, 100, true], creditsSpeed: [0.3, 4] },
   filters: { capsPercent: [40, 100, true], capsMin: [4, 100, true], repeatWindow: [5, 600, true], newAccountDays: [1, 365, true] },
@@ -287,6 +296,7 @@ const CHOICES = {
   followers: { style: ['panel', 'line', 'cards', 'neon', 'bars'], layout: ['line', 'row', 'column'], align: ['left', 'center', 'right'] },
   qna: { position: ['top', 'center', 'bottom'] },
   polls: { position: ['top', 'center', 'bottom'] },
+  giveaway: { style: ['roulette', 'gacha'], position: ['top', 'center', 'bottom'] },
   twitch: { sharedChat: ['show', 'highlight', 'hide'] },
   filters: { capsAction: ['hide', 'lower'], exempt: ['nobody', 'subs', 'vips', 'mods'] },
   golive: { trigger: ['youtube', 'twitch', 'kick', 'tiktok', 'facebook', 'any'], statusTheme: ['thumb', 'neon', 'sunset', 'ocean', 'mono'] },
@@ -342,6 +352,8 @@ function validate(s, prev = DEFAULTS) {
   const q = s.qna;
   q.command = plain(q.command, 20).split(' ')[0];
   if (!COLOR.test(q.accent)) q.accent = COLOR.test(prev.qna?.accent) ? prev.qna.accent : DEFAULTS.qna.accent;
+  s.giveaway.command = plain(s.giveaway.command, 20).split(' ')[0] || '!join';
+  if (!COLOR.test(s.giveaway.accent)) s.giveaway.accent = COLOR.test(prev.giveaway?.accent) ? prev.giveaway.accent : DEFAULTS.giveaway.accent;
   if (!COLOR.test(s.polls.accent)) s.polls.accent = COLOR.test(prev.polls?.accent) ? prev.polls.accent : DEFAULTS.polls.accent;
   return s;
 }

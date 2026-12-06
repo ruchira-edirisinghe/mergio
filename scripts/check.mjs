@@ -688,6 +688,47 @@ console.log('Polls');
   });
 }
 
+console.log('Giveaways');
+{
+  const ga = require(join(root, 'src/giveaway.js'));
+  const stage = require(join(root, 'src/stage.js'));
+  let n = 0;
+  const say = (who, text, platform = 'youtube', roles = {}) => ga.onMessage({ id: `ga${n++}`, platform, type: 'chat', user: { id: who, name: who, roles }, parts: [{ type: 'text', text }], flags: {} });
+  test('people join once with the command, from any platform', () => {
+    settings.update({ giveaway: { enabled: true, command: '!join' } });
+    ga.startGiveaway({ prize: 'Gift card' });
+    say('ann', '!join'); say('ann', '!JOIN'); say('bob', '!join please', 'kick'); say('cy', 'join', 'twitch'); say('dee', '!join', 'tiktok');
+    assert.deepEqual(ga.view().entrants.map(p => p.name), ['ann', 'bob', 'dee']);
+    assert.equal(ga.view().giveaway.count, 3);
+  });
+  test('subscriber-only giveaways skip everyone else', () => {
+    ga.startGiveaway({ prize: 'x', who: 'subs' });
+    say('ann', '!join'); say('bob', '!join', 'twitch', { sub: true }); say('cy', '!join', 'youtube', { member: true });
+    assert.deepEqual(ga.view().entrants.map(p => p.name), ['bob', 'cy']);
+  });
+  test('drawing picks someone who joined, puts them on the reel, and never picks them twice', () => {
+    ga.startGiveaway({ prize: 'x' });
+    assert.throws(() => ga.draw(), /Nobody has joined/);
+    say('ann', '!join'); say('bob', '!join');
+    const first = ga.draw().giveaway;
+    assert.ok(['ann', 'bob'].includes(first.winner.name));
+    assert.equal(first.reel[first.winAt].name, first.winner.name);
+    assert.equal(first.phase, 'drawn');
+    say('cy', '!join');
+    assert.equal(ga.view().entrants.length, 2, 'entries are closed after a draw');
+    const second = ga.draw().giveaway;
+    assert.notEqual(second.winner.name, first.winner.name);
+    assert.throws(() => ga.draw(), /already won/);
+    ga.clear();
+    assert.equal(stage.get('giveaway'), null);
+    settings.update({ giveaway: { enabled: false } });
+  });
+  test('giveaway settings stay valid', () => {
+    const s = settings.update({ giveaway: { command: '', style: 'wheel', accent: 'nope' } });
+    assert.equal(s.giveaway.command, '!join'); assert.equal(s.giveaway.style, 'roulette'); assert.equal(s.giveaway.accent, '#f59e0b');
+  });
+}
+
 console.log('Local server security');
 {
   const http = require('node:http');
