@@ -15,6 +15,7 @@ const tts = require('./tts');
 const golive = require('./golive');
 const discord = require('./discord');
 const stream = require('./stream');
+const follows = require('./stream/follows');
 const { checkToken: checkFacebookToken } = require('./connectors/facebook');
 const { isSea, fetchJson, log, DATA_DIR } = require('./util');
 const pkg = require('../package.json');
@@ -223,6 +224,7 @@ function createServer(manager, { onQuit }) {
           broadcast({ op: 'settings', settings: settings.publicView(next) });
           if (next.advanced.tiktokSignApiKey !== before.advanced.tiktokSignApiKey) manager.reconnectPlatform('tiktok');
           if (next.advanced.facebookAccessToken !== before.advanced.facebookAccessToken) manager.reconnectPlatform('facebook');
+          follows.refresh();
           if (next.advanced.youtubeApiKey !== before.advanced.youtubeApiKey || (next.followers.enabled && !before.followers.enabled)) followers.refresh();
           return send(res, 200, state());
         }
@@ -321,7 +323,7 @@ function createServer(manager, { onQuit }) {
           const port = Number(/:(\d+)$/.exec(String(req.headers.host || ''))?.[1]) || settings.get().advanced.port;
           try {
             if (body.platform === 'twitch') {
-              const r = await stream.APIS.twitch.signIn(err => broadcast({ op: 'stream', stream: stream.view(), signedIn: err ? null : 'twitch', error: err ? err.message : undefined }));
+              const r = await stream.APIS.twitch.signIn(err => { follows.refresh(); broadcast({ op: 'stream', stream: stream.view(), signedIn: err ? null : 'twitch', error: err ? err.message : undefined }); });
               broadcast({ op: 'stream', stream: stream.view() });
               return send(res, 200, r);
             }
@@ -333,6 +335,7 @@ function createServer(manager, { onQuit }) {
         if (p === '/api/stream/signout' && req.method === 'POST') {
           if (!['twitch', 'youtube', 'kick'].includes(body.platform)) return send(res, 400, { error: 'Unknown platform.' });
           await stream.APIS[body.platform].signOut();
+          follows.refresh();
           const v = stream.view(); broadcast({ op: 'stream', stream: v }); return send(res, 200, v);
         }
         if (p === '/api/stream/app' && req.method === 'POST') {
@@ -498,6 +501,8 @@ function createServer(manager, { onQuit }) {
   golive.start(manager, { onChange: view => broadcast({ op: 'golive', golive: view }) });
   // stream info can send itself to each platform once per stream, when you go live
   stream.start(manager, { onChange: view => broadcast({ op: 'stream', stream: view }) });
+  // Twitch follows and YouTube subscribers, for channels signed in on the Stream info page
+  follows.start(manager);
 
   return server;
 }

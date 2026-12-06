@@ -293,6 +293,7 @@ function view() {
     signIn: { twitch: twitch.signInView() },
     limits: { twitch: twitch.LIMITS, youtube: youtube.LIMITS, kick: kick.LIMITS, facebook: facebook.LIMITS },
     youtubeCategories: youtube.CATEGORIES,
+    follows: require('./follows').view(), // Twitch follow and YouTube subscriber alerts
     busy: !!busy,
   };
 }

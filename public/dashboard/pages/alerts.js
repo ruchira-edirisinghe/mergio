@@ -20,6 +20,7 @@
       ['giftSubs', 'Gifted subs', 'When someone gifts subs to the community', 'twitchgiftsub'],
       ['cheers', 'Bits', 'With animated cheer images', 'cheer'],
       ['raids', 'Raids', 'Who is raiding and with how many viewers', 'raid'],
+      ['follows', 'New followers', 'Needs your Twitch sign-in on Stream info', 'twitchfollow'],
       ['announcements', 'Announcements', 'Highlighted mod announcements', null],
       ['redemptions', 'Channel points & Power-ups', 'Highlighted messages and other paid extras', null],
       ['watchStreaks', 'Watch streaks', 'When a viewer shares their streak', null],
@@ -33,6 +34,7 @@
       ['memberships', 'New members', 'When someone joins your membership', 'member'],
       ['milestones', 'Member milestones', 'Long-time members celebrating', null],
       ['giftedMemberships', 'Gifted memberships', 'When someone gifts memberships', null],
+      ['subscribers', 'New subscribers', 'Needs your YouTube sign-in on Stream info. Only public subscriptions', 'ytsub'],
     ],
     kick: [
       ['messages', 'Chat messages', 'Everything people type', 'kick'],
@@ -46,10 +48,11 @@
     facebook: [['messages', 'Comments', 'Live comments (needs a Page token)', 'facebook']],
   };
   const NOTES = {
-    twitch: 'New followers are not available: Twitch only shares them with logged-in apps.',
+    twitch: 'Twitch only shares new followers with signed-in apps: sign in to Twitch on the Stream info page.',
+    youtube: 'YouTube only shares new subscribers with signed-in apps: sign in to YouTube on the Stream info page. Only people whose subscriptions are public show up.',
     facebook: 'Facebook needs a free Page token. Add it in Settings → Accounts.',
   };
-  const EV_ICON = { messages: 'chat', gifts: 'gift', follows: 'follow', subs: 'star', joins: 'join', likes: 'heart', shares: 'share', giftSubs: 'gift', cheers: 'cheer', raids: 'raid', announcements: 'megaphone', redemptions: 'sparkle', watchStreaks: 'flame', thirdPartyEmotes: 'smile', superChats: 'money', superStickers: 'sparkle', memberships: 'crown', milestones: 'crown', giftedMemberships: 'gift', kicksGifts: 'coin', hosts: 'host', rewards: 'sparkle' };
+  const EV_ICON = { messages: 'chat', gifts: 'gift', follows: 'follow', subs: 'star', joins: 'join', likes: 'heart', shares: 'share', giftSubs: 'gift', cheers: 'cheer', raids: 'raid', announcements: 'megaphone', redemptions: 'sparkle', watchStreaks: 'flame', thirdPartyEmotes: 'smile', superChats: 'money', superStickers: 'sparkle', memberships: 'crown', milestones: 'crown', giftedMemberships: 'gift', subscribers: 'follow', kicksGifts: 'coin', hosts: 'host', rewards: 'sparkle' };
   const ORDER = ['tiktok', 'twitch', 'youtube', 'kick', 'facebook'];
 
   /* ---------- where alerts show: in the chat, on their own overlay, or both ---------- */

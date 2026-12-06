@@ -78,12 +78,18 @@
     else if (a.connected) right = [h('button', { class: 'btn sm', onclick: () => loadFrom(p) }, icon('download'), 'Load'), h('button', { class: 'btn sm ghost', onclick: () => signOut(p) }, 'Sign out')];
     else if (!a.app.ready) right = [h('span', { class: 'pill waiting' }, 'Needs an app'), h('button', { class: 'btn sm', onclick: () => { const d = document.getElementById('si-apps'); if (d) { d.open = true; d.scrollIntoView({ behavior: 'smooth' }); } } }, 'Set up')];
     else right = [h('button', { class: 'btn sm primary', onclick: () => signIn(p) }, icon('user'), 'Sign in')];
+    // follow / subscriber alerts ride on the same sign-in
+    const fa = (p === 'twitch' || p === 'youtube') && a.connected ? v.follows?.[p] : null;
+    const alertNote = !fa ? null : fa.status === 'needs-signin' ? h('span', { class: 'si-fa warn' }, 'Sign in again to get follow alerts', h('button', { class: 'link', onclick: () => signIn(p) }, 'Sign in'))
+      : fa.status === 'error' ? h('span', { class: 'si-fa warn', title: fa.error }, `${p === 'twitch' ? 'Follow' : 'Subscriber'} alerts: ${fa.error}`)
+      : fa.status === 'on' ? h('span', { class: 'si-fa ok' }, icon('check'), p === 'twitch' ? 'Follow alerts on' : 'Subscriber alerts on')
+      : fa.status === 'waiting' ? h('span', { class: 'si-fa' }, 'Subscriber alerts start when your YouTube stream does') : null;
     const who = p === 'facebook' ? (a.connected ? 'Changes the title and description of your Page’s live video' : 'Uses the Page token from Settings → Accounts')
       : a.connected ? `Signed in as ${u?.name || u?.login || 'you'}` : 'Not signed in';
     return h('div', { class: `si-acc ${a.connected ? 'on' : ''}` },
       h('span', { class: 'si-acc-ic' }, MG.colorIcon(p)),
       u?.picture ? h('img', { class: 'si-acc-pic', src: u.picture, alt: '', referrerpolicy: 'no-referrer' }) : null,
-      h('div', { class: 'si-acc-t' }, h('b', { text: name }), h('span', { text: who })),
+      h('div', { class: 'si-acc-t' }, h('b', { text: name }), h('span', { text: who }), alertNote),
       h('div', { class: 'si-acc-r' }, ...right),
       code ? h('div', { class: 'si-code' },
         h('span', { text: 'On Twitch’s page, type this code:' }), h('code', { text: code.code }),
