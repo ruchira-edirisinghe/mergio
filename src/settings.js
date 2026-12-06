@@ -55,6 +55,13 @@ const DEFAULTS = {
     showEventLabels: true,      // 'NEW FOLLOWER - on TikTok' label on alerts
     followStyle: 'card',        // card (like other alerts) | pill (small note)
   },
+  translate: {
+    enabled: false,             // a Translate button on each message in Live chat
+    target: 'en',               // the language you read
+    auto: false,                // translate every message in another language by itself
+    overlay: true,              // show translations on the chat overlay (and the phone app) too
+    singlish: true,             // read romanised Sinhala ("oyata kohomada") as Sinhala
+  },
   general: {
     fadeMessages: false,        // messages disappear after hideAfter seconds
     hideAfter: 30,
@@ -292,6 +299,7 @@ const CHOICES = {
     animation: ['pop', 'slide', 'fade'], colorMode: ['platform', 'tier', 'custom'], soundType: SOUND_TYPES,
     soundCommon: ['same', ...SOUND_TYPES], soundRare: ['same', ...SOUND_TYPES], soundEpic: ['same', ...SOUND_TYPES], soundLegendary: ['same', ...SOUND_TYPES],
     readWhat: ['message', 'full'], readMin: ['all', 'rare', 'epic', 'legendary'] },
+  translate: { target: ['en', 'si', 'ta', 'hi', 'ar', 'es', 'pt', 'fr', 'de', 'ru', 'tr', 'ja', 'ko', 'zh-CN', 'th', 'id', 'ms', 'tl'] },
   viewers: { style: ['pill', 'glass', 'neon', 'broadcast', 'minimal'], layout: ['line', 'row', 'column'], align: ['left', 'center', 'right'], numberFormat: ['full', 'short'] },
   followers: { style: ['panel', 'line', 'cards', 'neon', 'bars'], layout: ['line', 'row', 'column'], align: ['left', 'center', 'right'] },
   qna: { position: ['top', 'center', 'bottom'] },
