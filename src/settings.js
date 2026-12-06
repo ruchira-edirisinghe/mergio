@@ -73,6 +73,10 @@ const DEFAULTS = {
     skipLinks: true,
     volume: 0.8,
   },
+  alertMedia: {
+    enabled: false,             // your own sounds and pictures for chosen alerts
+    rules: [],                  // [{ id, when: tier|gift|kind, tier, gift, kind, platform, sound, image, volume, size }], first match wins
+  },
   general: {
     fadeMessages: false,        // messages disappear after hideAfter seconds
     hideAfter: 30,
@@ -323,6 +327,7 @@ const CHOICES = {
   golive: { trigger: ['youtube', 'twitch', 'kick', 'tiktok', 'facebook', 'any'], statusTheme: ['thumb', 'neon', 'sunset', 'ocean', 'mono'] },
 };
 const COLOR = /^#[\da-f]{6}$/i;
+const MEDIA_KINDS = ['follow', 'sub', 'giftsub', 'gift', 'cheer', 'superchat', 'supersticker', 'member', 'raid', 'redemption', 'powerup', 'share', 'milestone'];
 // A Discord bot token is three dot-separated parts. One that doesn't look right keeps the one saved before.
 const BOT_TOKEN = /^[\w-]{20,40}\.[\w-]{4,12}\.[\w-]{20,80}$/;
 const GOLIVE_MAX = 1800; // Discord takes 2000 letters per message; leave room for the links
@@ -377,6 +382,21 @@ function validate(s, prev = DEFAULTS) {
   if (!COLOR.test(s.giveaway.accent)) s.giveaway.accent = COLOR.test(prev.giveaway?.accent) ? prev.giveaway.accent : DEFAULTS.giveaway.accent;
   if (!COLOR.test(s.polls.accent)) s.polls.accent = COLOR.test(prev.polls?.accent) ? prev.polls.accent : DEFAULTS.polls.accent;
   s.chatTts.command = plain(s.chatTts.command, 20).split(' ')[0] || '!say';
+  // your own alert sounds and pictures: well-formed rules that point at uploaded files (or nothing)
+  const MEDIA_ID = /^[a-z0-9]{12}$/, num = (v, lo, hi, d) => { const n = Number(v); return Number.isFinite(n) ? Math.min(hi, Math.max(lo, n)) : d; };
+  s.alertMedia.rules = (Array.isArray(s.alertMedia.rules) ? s.alertMedia.rules : []).filter(r => r && typeof r === 'object').slice(0, 30).map((r, i) => ({
+    id: /^[a-z0-9]{1,16}$/.test(r.id) ? r.id : `r${i}${Date.now().toString(36)}`,
+    when: ['tier', 'gift', 'kind'].includes(r.when) ? r.when : 'tier',
+    tier: ['common', 'rare', 'epic', 'legendary'].includes(r.tier) ? r.tier : 'legendary',
+    gift: plain(r.gift, 60),
+    kind: MEDIA_KINDS.includes(r.kind) ? r.kind : 'sub',
+    platform: ['any', 'youtube', 'twitch', 'kick', 'tiktok', 'facebook'].includes(r.platform) ? r.platform : 'any',
+    sound: MEDIA_ID.test(r.sound) ? r.sound : '',
+    image: MEDIA_ID.test(r.image) ? r.image : '',
+    video: r.video === true,                 // the picture is a WebM video
+    volume: num(r.volume, 0, 1, 0.8),
+    size: num(r.size, 0.3, 3, 1),
+  }));
   return s;
 }
 
