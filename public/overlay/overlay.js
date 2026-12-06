@@ -12,6 +12,7 @@
   const els = new Map();        // message id -> element
   let lastChat = null;          // { key, time, el } for grouping consecutive messages
   let joinPill = null;          // the single rolling "X joined" pill
+  let openPoll = 0;             // answers in the poll that's open now (0 = none): its votes stay off the chat
   const pronounCache = new Map();
   const loadedFonts = new Set();
   const SYSTEM_FONTS = ['', 'system-ui', 'Segoe UI', 'Arial', 'Verdana', 'Tahoma', 'Trebuchet MS', 'Georgia', 'Times New Roman', 'Courier New', 'Impact', 'Comic Sans MS', 'Consolas'];
@@ -157,11 +158,16 @@
     const who = [m.user.name, m.user.login].map(x => String(x || '').toLowerCase());
     if (list(g.ignoreChatters).some(n => who.includes(n))) return false;
     const text = plainText(m);
+    if (m.type === 'chat' && openPoll && S.polls?.hideVotes !== false && isVote(text)) return false;
     if (m.type === 'chat' && g.excludeCommands && /^\s*!/.test(text)) return false;
     const bad = list(g.blockedWords);
     if (bad.length && bad.some(w => text.toLowerCase().includes(w))) return false;
     return true;
   }
+
+  /** A poll vote: "2" or "!vote 2" for an answer that exists. */
+  const isVote = t => { const n = Number((/^\s*(?:!vote\s+)?#?(\d{1,2})\s*$/i.exec(t) || [])[1]); return n >= 1 && n <= openPoll; };
+  const pollFrom = st => { const p = st?.poll; return p && !p.ended ? p.options.length : 0; };
 
   /* ---------------- building blocks ---------------- */
   function platIcon(m) { const s = h('span', 'plat'); s.title = m.platform; s.appendChild(mergioIcon(m.platform)); return s; }
@@ -600,7 +606,9 @@
           lastSources = d.sources; history = d.recent || [];
           applySettings(d.settings); setSources(lastSources); rerender();
           setPin(d.live?.pinned, false);
+          openPoll = pollFrom(d.stage);
           break;
+        case 'stage': openPoll = pollFrom(d.stage); break;
         case 'settings': applySettings(d.settings); setSources(lastSources); renderPin(false); break;
         case 'pin': setPin(d.msg); break;
         case 'sources': lastSources = d.sources; setSources(d.sources); break;

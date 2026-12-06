@@ -648,6 +648,46 @@ console.log('Q&A');
   });
 }
 
+console.log('Polls');
+{
+  const poll = require(join(root, 'src/poll.js'));
+  const stage = require(join(root, 'src/stage.js'));
+  let n = 0;
+  const vote = (who, text, platform = 'youtube') => poll.onMessage({ id: `pv${n++}`, platform, type: 'chat', user: { id: who, name: who }, parts: [{ type: 'text', text }], flags: {} });
+  test('a vote is a number for an answer that exists', () => {
+    assert.equal(poll.choice('2', 3), 1);
+    assert.equal(poll.choice('!vote 3', 3), 2);
+    assert.equal(poll.choice(' #1 ', 3), 0);
+    assert.equal(poll.choice('4', 3), -1);
+    assert.equal(poll.choice('0', 3), -1);
+    assert.equal(poll.choice('2 please', 3), -1);
+  });
+  test('a poll needs two answers', () => {
+    assert.throws(() => poll.startPoll({ question: 'x', options: ['only one', ' '] }), /two answers/);
+  });
+  test('one vote per person; a new number changes it; other chat is ignored', () => {
+    settings.update({ polls: { enabled: true, showFor: 0 } });
+    poll.startPoll({ question: 'Next game?', options: ['A', 'B', 'C'], duration: 0 });
+    vote('ann', '1'); vote('bob', '2', 'twitch'); vote('cy', '!vote 2', 'kick'); vote('ann', '3'); vote('ann', '3'); vote('dee', 'hello');
+    const p = poll.view().poll;
+    assert.deepEqual(p.options.map(o => o.votes), [0, 2, 1]);
+    assert.equal(p.total, 3);
+    assert.equal(p.options[1].by.twitch, 1);
+  });
+  test('ending shows the winner and keeps the result; clear takes it off the stage', () => {
+    const v = poll.end();
+    assert.equal(v.poll.ended, true);
+    assert.deepEqual(v.poll.winners, [1]);
+    assert.equal(v.past[0].question, 'Next game?');
+    vote('eve', '1');
+    assert.equal(poll.view().poll.total, 3, 'no votes after the end');
+    poll.clear();
+    assert.equal(stage.get('poll'), null);
+    assert.equal(poll.view().poll, null);
+    settings.update({ polls: { enabled: false } });
+  });
+}
+
 console.log('Local server security');
 {
   const http = require('node:http');
