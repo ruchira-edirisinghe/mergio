@@ -42,6 +42,7 @@ Multistreaming means your viewers chat in five places. Mergio reads all of them 
 - 🎁 **Matching packs:** one click gives the chat, alerts, viewer count and follower goals the same look. Ten packs: Level up, Arcade, Cyber, Gacha, Deep space, Late-night TV, Fantasy quest, Wild West, Bubbly and Clean.
 - 💾 **Saved looks:** keep three looks for each overlay (chat, alerts, viewer count, follower goals), switch with one click, or give a scene its own look with `?slot=2`.
 - 🌍 **Any language:** names and messages in Sinhala, Tamil, Hindi, Arabic, Hebrew, Japanese, Chinese, Korean, Thai and more show correctly, right-to-left included.
+- 🧹 **Chat filters:** besides muted names and blocked words, hide (or lower-case) messages in all caps, hide links except to sites you allow, fold repeated spam into one message that counts up (×3), and hide brand-new Twitch accounts. Each has its own switch, and mods or VIPs can skip them. Filtered messages stay on the Live chat page, greyed out with the reason.
 - 💬 **Live chat page:** read every chat in one list and filter it by platform or by chat and alerts. **Pin** a message to the top of your overlay, **hide** single messages, or pick several and keep only those when you clear the chat.
 - 📣 **Go-live post:** when your stream starts, your own Discord bot posts in the channels you name (by name, ID or link), once per stream, and pings roles by name. A YouTube stream gets a card with its thumbnail, the title, every live link and your channel names. For everything else there's a status picture with all your streams for your WhatsApp status (one tap in the phone app) and share buttons for WhatsApp, Telegram, Facebook and X.
 - 📝 **Stream info:** one form for your title, game, tags, description and thumbnail, sent to Twitch, YouTube, Kick and Facebook at once. Pick the game once and Mergio finds it on Twitch and Kick; YouTube gets it in the title, tags or description (its API has no game field). Set YouTube's visibility, latency, DVR and more, save presets per game, and send them by itself when you go live.
@@ -291,7 +292,7 @@ Still stuck? [Open an issue](https://github.com/ruchira-edirisinghe/mergio/issue
 ## Privacy & security
 
 - Mergio listens on **127.0.0.1 only**, so nothing on your network can reach it, and websites in your browser can't use it.
-- No telemetry and no analytics. The only request it makes on its own is the update check to GitHub (plus your Discord go-live post, if you turn it on). Follower goals look counts up only while they're on screen (TikTok and Facebook in a hidden browser that can only open their pages).
+- No telemetry and no analytics. The only request it makes on its own is the update check to GitHub (plus your Discord go-live post, if you turn it on). The new-account chat filter, when you turn it on, asks [ivr.fi](https://api.ivr.fi) how old a Twitch chatter's account is. Follower goals look counts up only while they're on screen (TikTok and Facebook in a hidden browser that can only open their pages).
 - Keys and tokens (your Discord bot's too) stay in your local settings file. They never reach the overlays or style files and are kept out of the log.
 - Updates only install when their checksum matches the one GitHub publishes. Mergio only **reads** chat: it never posts in a chat. Signing in on **Stream info** is optional and only lets Mergio change your title, game, tags and stream settings; the sign-ins are saved in `accounts.json` in your data folder, refreshed there and never shown to the overlays. **Sign out** cancels them on the platform too. The go-live post is sent by your own Discord bot, only to the channels you name.
 
@@ -317,7 +318,7 @@ How it works, the message format, the local API and how to add a platform are in
 
 Mergio was created by **[Ruchira Edirisinghe](https://ruchiraedirisinghe.vercel.app)**. Contributions from other people were added later.
 
-Thanks to [TikTok-Live-Connector](https://github.com/zerodytrash/TikTok-Live-Connector) and [Euler Stream](https://www.eulerstream.com), [ws](https://github.com/websockets/ws), [Simple Icons](https://simpleicons.org), [7TV](https://7tv.app), [BetterTTV](https://betterttv.com), [FrankerFaceZ](https://www.frankerfacez.com), [pronouns.alejo.io](https://pronouns.alejo.io) and [DecAPI](https://decapi.me). Mergio isn't affiliated with YouTube, Twitch, Kick, TikTok or Meta.
+Thanks to [TikTok-Live-Connector](https://github.com/zerodytrash/TikTok-Live-Connector) and [Euler Stream](https://www.eulerstream.com), [ws](https://github.com/websockets/ws), [Simple Icons](https://simpleicons.org), [7TV](https://7tv.app), [BetterTTV](https://betterttv.com), [FrankerFaceZ](https://www.frankerfacez.com), [pronouns.alejo.io](https://pronouns.alejo.io), [ivr.fi](https://api.ivr.fi) and [DecAPI](https://decapi.me). Mergio isn't affiliated with YouTube, Twitch, Kick, TikTok or Meta.
 
 ## License
 
