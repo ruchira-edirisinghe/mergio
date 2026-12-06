@@ -812,6 +812,42 @@ console.log('Read chat aloud');
   });
 }
 
+console.log('Sounds & GIFs');
+{
+  const media = require(join(root, 'src/media.js'));
+  const gif = Buffer.concat([Buffer.from('GIF89a'), Buffer.alloc(40)]);
+  const wav = Buffer.concat([Buffer.from('RIFF'), Buffer.alloc(4), Buffer.from('WAVE'), Buffer.alloc(40)]);
+  test('real sounds and pictures are kept and served back', () => {
+    const a = media.add(gif, 'image/gif', 'party.gif');
+    const b = media.add(wav, 'audio/x-wav', 'horn.wav');
+    assert.equal(a.kind, 'image'); assert.equal(a.name, 'party');
+    assert.equal(b.type, 'audio/wav'); assert.equal(b.kind, 'sound');
+    assert.deepEqual(media.file(a.id).buf, gif);
+    assert.equal(media.file(a.id).type, 'image/gif');
+    assert.equal(media.list().length, 2);
+  });
+  test('a file that is not what it says, or an unknown type, is refused', () => {
+    assert.throws(() => media.add(Buffer.from('<html><script>alert(1)</script>'), 'image/gif', 'x'), /doesn.t look like/);
+    assert.throws(() => media.add(gif, 'text/html', 'x'), /Use an MP3/);
+    assert.throws(() => media.add(Buffer.alloc(0), 'image/gif', 'x'), /empty/);
+    assert.equal(media.file('../../etc/passwd'), null);
+  });
+  test('deleting removes the file', () => {
+    const id = media.list()[0].id;
+    assert.equal(media.remove(id), true);
+    assert.equal(media.file(id), null);
+    assert.equal(media.remove(id), false);
+  });
+  test('rules are kept well formed', () => {
+    const s = settings.update({ alertMedia: { rules: [{ when: 'tier', tier: 'legendary', sound: 'abcdefabcdef', image: '../x', volume: 9 }, { when: 'nope', kind: 'hack', platform: 'myspace', gift: 'Rose\n', size: 0 }, 'junk'] } });
+    const [a, b] = s.alertMedia.rules;
+    assert.equal(s.alertMedia.rules.length, 2);
+    assert.equal(a.sound, 'abcdefabcdef'); assert.equal(a.image, ''); assert.equal(a.volume, 1);
+    assert.equal(b.when, 'tier'); assert.equal(b.kind, 'sub'); assert.equal(b.platform, 'any'); assert.equal(b.gift, 'Rose'); assert.equal(b.size, 0.3);
+    settings.update({ alertMedia: { rules: [] } });
+  });
+}
+
 console.log('Local server security');
 {
   const http = require('node:http');

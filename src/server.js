@@ -24,6 +24,7 @@ const stage = require('./stage');
 const qna = require('./qna');
 const poll = require('./poll');
 const giveaway = require('./giveaway');
+const media = require('./media');
 const { checkToken: checkFacebookToken } = require('./connectors/facebook');
 const { isSea, fetchJson, log, DATA_DIR } = require('./util');
 const pkg = require('../package.json');
@@ -218,6 +219,18 @@ function createServer(manager, { onQuit }) {
         if (!fromOwnPage(req)) {
           log('server', `blocked ${req.method} ${p} from ${req.headers.origin || req.headers['sec-fetch-site']}`);
           return send(res, 403, { error: 'Only the Mergio control panel can do that.' });
+        }
+        // Your own alert sounds and pictures: the file itself is the body (a sound or picture type, so a web page
+        // couldn't send it without the browser asking first), up to 8 MB.
+        if (p === '/api/media' && req.method === 'POST') {
+          if (Number(req.headers['content-length']) > media.MAX_FILE) return send(res, 413, { error: 'That file is too big (8 MB at most).' }, undefined, { Connection: 'close' });
+          const buf = await new Promise((resolve, reject) => {
+            const chunks = []; let size = 0;
+            req.on('data', c => { size += c.length; if (size > media.MAX_FILE) { chunks.length = 0; reject(httpError(413, 'That file is too big (8 MB at most).')); } else chunks.push(c); });
+            req.on('end', () => resolve(Buffer.concat(chunks)));
+            req.on('error', reject);
+          });
+          try { return send(res, 200, { item: media.add(buf, mediaType(req), url.searchParams.get('name')), media: media.list() }); } catch (e) { return send(res, 400, { error: e.message }); }
         }
         // A body must be JSON: plain forms and text can't be sent here from a web page without the browser asking first.
         if (req.method !== 'GET' && hasBody(req) && mediaType(req) !== 'application/json') return send(res, 415, { error: 'JSON only' });
@@ -476,6 +489,8 @@ function createServer(manager, { onQuit }) {
           if (!msg.flags?.translation && await translate.message(msg, settings.get().translate.target)) manager.emit('message', msg);
           return send(res, 200, { translation: msg.flags?.translation || null });
         }
+        if (p === '/api/media' && req.method === 'GET') return send(res, 200, { media: media.list() });
+        if (p === '/api/media' && req.method === 'DELETE') { media.remove(String(body.id || '')); return send(res, 200, { media: media.list() }); }
         if (p === '/api/hide' && req.method === 'POST') {
           const ids = messageIds(body.ids);
           if (!ids.length) return send(res, 400, { error: 'Pick at least one message.' });
@@ -519,6 +534,10 @@ function createServer(manager, { onQuit }) {
         catch (e) { ok = false; msg = e.message; log('stream', `${m[1]} sign-in failed: ${e.message}`); }
         broadcast({ op: 'stream', stream: stream.view(), signedIn: ok ? m[1] : null, error: ok ? undefined : msg });
         return send(res, ok ? 200 : 400, signedInPage(ok, msg), 'text/html; charset=utf-8');
+      }
+      if ((m = /^\/media\/([a-z0-9]{12})$/.exec(p))) {
+        const f = media.file(m[1]);
+        return f ? send(res, 200, f.buf, f.type, { 'Cache-Control': 'max-age=86400' }) : send(res, 404, 'Not found', 'text/plain');
       }
       if (p === '/' ) return send(res, 302, '', 'text/plain', { Location: process.env.MERGIO_PHONE ? '/phone' : '/dashboard' });
       const file = p === '/overlay' || p === '/overlay/' ? 'overlay/index.html'

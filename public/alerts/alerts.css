@@ -654,3 +654,7 @@ body.no-label.no-platform .label { display: none; }
 /* Any language: right-to-left names and messages (Arabic, Hebrew…) keep their own direction */
 .name, .title, .msg { unicode-bidi: plaintext; }
 .name .l:only-child { white-space: normal; }
+/* your own picture or GIF above the alert (Alerts > Sounds & GIFs) */
+.alert-media { --ms: 1; position: absolute; left: 50%; bottom: calc(100% + 12px); z-index: 2; display: block; max-width: calc(420px * var(--ms)); max-height: calc(240px * var(--ms)); transform: translateX(-50%); object-fit: contain; filter: drop-shadow(0 8px 24px rgba(0, 0, 0, .45)); pointer-events: none; }
+/* alerts at the top of the source: the picture goes under the alert instead */
+.pos-top .alert-media { bottom: auto; top: calc(100% + 12px); }
