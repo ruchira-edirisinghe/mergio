@@ -50,6 +50,7 @@ Multistreaming means your viewers chat in five places. Mergio reads all of them 
 - 📊 **Polls:** one question on every platform at once. Viewers vote by typing 1, 2, 3 (or `!vote 2`), one vote each, and the bars move live on the Stage overlay. The winner lights up at the end, and the votes stay out of your chat overlay.
 - 🎁 **Giveaways:** viewers on every platform join with `!join` (everyone, or only subs and members). Draw a winner and the Stage overlay plays a roulette strip or a gacha capsule reveal with confetti. **Draw again** never picks the same person twice.
 - 🌐 **Translate:** a Translate button on each Live chat message puts the translation under the original (Sinhala ↔ English and 16 more languages). It can also translate every message in another language by itself and show it on the overlay. Romanised Sinhala (Singlish) is read too, marked as a best guess.
+- ⏳ **Break screens:** full-screen *Starting soon*, *Be right back* and *Thanks for watching* scenes with a countdown, the live chat from every platform, alerts that pop up and your latest supporters thanked at the bottom. Pick the screen and start the countdown from the control panel, or pin one screen to an OBS scene with `?mode=brb`. Each part switches on or off, with three backgrounds (Aurora, Retro grid, Clear) and your own words, colours and font.
 - 💬 **Live chat page:** read every chat in one list and filter it by platform or by chat and alerts. **Pin** a message to the top of your overlay, **hide** single messages, or pick several and keep only those when you clear the chat.
 - 📣 **Go-live post:** when your stream starts, your own Discord bot posts in the channels you name (by name, ID or link), once per stream, and pings roles by name. A YouTube stream gets a card with its thumbnail, the title, every live link and your channel names. For everything else there's a status picture with all your streams for your WhatsApp status (one tap in the phone app) and share buttons for WhatsApp, Telegram, Facebook and X.
 - 📝 **Stream info:** one form for your title, game, tags, description and thumbnail, sent to Twitch, YouTube, Kick and Facebook at once. Pick the game once and Mergio finds it on Twitch and Kick; YouTube gets it in the title, tags or description (its API has no game field). Set YouTube's visibility, latency, DVR and more, save presets per game, and send them by itself when you go live.
@@ -179,6 +180,12 @@ Open **Live chat** to read every chat in one list. Click a platform to see only 
 To keep all of this inside OBS, open **Add to OBS → OBS docks** and press **Install the docks in OBS**. If OBS is open, close it when Mergio asks: Mergio adds the docks the moment OBS closes (OBS saves its own settings when it closes, so they can't be added while it runs). You get three docks: **Mergio Chat** (`/dock/chat`), **Mergio Gifts** (`/dock/gifts`, with a ▶ to replay any alert) and **Mergio Viewers** (`/dock/viewers`). Mergio keeps any docks you added yourself. To add them by hand, use **Docks → Custom Browser Docks…** in OBS with those links.
 
 <div align="center"><img src="docs/guide/06-live-chat.png" alt="The Live chat page with platform filters" width="820"></div>
+
+#### Break screens (optional)
+
+1. Open **Break screens**, switch them on and press **Copy link**. In OBS, add a **Browser** source with that link at **1920 × 1080**, in its own scene (or on top of your others).
+2. Press **Starting soon**, **Be right back** or **Thanks for watching** and the screen fades in. Press **Start countdown** for a timer, and use **−1 min**, **+1 min** or **Stop** while it runs. **Off** fades it out.
+3. Prefer one scene per screen? Copy the **Only …** links instead: each always shows the same screen, and the countdown still comes from the panel.
 
 ### Step 8 · Tell everyone you're live (optional)
 
