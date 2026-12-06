@@ -65,6 +65,8 @@
       else t.append(p.text || p.name || '');
     }
     if (m.flags?.repeat > 1) t.append(h('span', { class: 'rep', text: ` \u00d7${m.flags.repeat}` }));
+    const tr = m.flags?.translation;
+    if (tr?.text && S?.translate?.enabled && S.translate.overlay !== false) t.append(h('span', { class: 'tr', text: tr.text }));
     return t;
   }
   const evText = ev => {

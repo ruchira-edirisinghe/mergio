@@ -729,6 +729,47 @@ console.log('Giveaways');
   });
 }
 
+console.log('Translate');
+{
+  const http = require('node:http');
+  // a pretend Google: Sinhala letters and Spanish translate, romanised Sinhala comes back unsure
+  const fake = http.createServer((req, res) => {
+    const u = new URL(req.url, 'http://x'), q = u.searchParams.get('q') || u.searchParams.get('text') || '';
+    res.setHeader('content-type', 'application/json');
+    if (u.pathname === '/input') return res.end(JSON.stringify(['SUCCESS', [['oyata kohomada', ['ඔයාට කොහොමද']], [' machan', [' මචන්']]]]));
+    const sl = u.searchParams.get('sl');
+    const table = { 'ඔයාට කොහොමද, මචන්': ['how are you, man', 'si', 1], 'hola amigos': ['hello friends', 'es', 1], 'hello there': ['hello there', 'en', 1], 'oyata kohomada, machan': ['oyata kohomada, machan', 'ja', 0.21] };
+    const [text, from, sure] = table[q] || [q, sl === 'auto' ? 'en' : sl, 1];
+    res.end(JSON.stringify([[[text, q]], null, from, null, null, null, sure]));
+  });
+  await new Promise(r => fake.listen(0, '127.0.0.1', r));
+  process.env.MERGIO_TRANSLATE_API = `http://127.0.0.1:${fake.address().port}/t`;
+  process.env.MERGIO_INPUTTOOLS_API = `http://127.0.0.1:${fake.address().port}/input`;
+  const tr = require(join(root, 'src/translate.js'));
+  const atest = async (name, fn) => { try { await fn(); console.log(`  ok  ${name}`); } catch (e) { failed++; console.log(`  FAIL ${name}\n       ${e.message}`); } };
+  await atest('another language gets a translation; your own language gets none', async () => {
+    assert.deepEqual(await tr.translate('hola amigos', 'en', { singlish: true }), { text: 'hello friends', from: 'es', guess: false });
+    assert.equal(await tr.translate('hello there', 'en', { singlish: true }), null);
+    assert.equal(await tr.translate('😀 !!', 'en'), null);
+  });
+  await atest('Singlish becomes Sinhala letters (punctuation kept) and is marked as a guess', async () => {
+    assert.equal(await tr.sinhalaLetters('oyata kohomada, machan'), 'ඔයාට කොහොමද, මචන්');
+    assert.deepEqual(await tr.translate('oyata kohomada, machan', 'en', { singlish: true }), { text: 'how are you, man', from: 'si', guess: true });
+    assert.equal(await tr.translate('oyata kohomada, machan', 'en', { singlish: false }), null);
+  });
+  await atest('a chat message keeps its text and gets flags.translation', async () => {
+    const m = { type: 'chat', parts: [{ type: 'text', text: 'hola amigos' }], flags: {} };
+    assert.equal(await tr.message(m, 'en'), true);
+    assert.equal(m.parts[0].text, 'hola amigos');
+    assert.equal(m.flags.translation.text, 'hello friends');
+  });
+  test('only Latin letters count as maybe-Singlish', () => {
+    assert.ok(tr.latin('oyata kohomada'));
+    assert.ok(!tr.latin('කොහොමද'));
+  });
+  fake.close();
+}
+
 console.log('Local server security');
 {
   const http = require('node:http');

@@ -297,3 +297,5 @@ input[type=range] { width: 100%; accent-color: var(--accent); height: 30px; }
 [hidden] { display: none !important; }
 /* a repeated message (chat filters): x3 */
 .rep { display: inline-block; margin-left: .4em; padding: 0 .45em; border-radius: 99px; font-size: .78em; font-weight: 800; background: rgba(255, 255, 255, .14); vertical-align: middle; }
+/* a translated message */
+.tr { display: block; margin-top: 3px; font-style: italic; opacity: .8; }

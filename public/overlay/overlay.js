@@ -276,7 +276,19 @@
       }
     }
     if (m.flags?.repeat > 1) bd.appendChild(h('span', 'rep', `\u00d7${m.flags.repeat}`));
+    const tr = translation(m);
+    if (tr) bd.appendChild(tr);
     return bd;
+  }
+
+  /** The translation line under a message (when translations are on for the overlay). */
+  function translation(m) {
+    const t = m.flags?.translation;
+    if (!t?.text || !S.translate?.enabled || S.translate.overlay === false) return null;
+    const el = h('span', 'tr');
+    el.appendChild(mergioIcon('chat'));
+    el.appendChild(document.createTextNode(t.text));
+    return el;
   }
 
   function isEmoteOnly(m) {
@@ -532,6 +544,11 @@
         rep.textContent = `\u00d7${m.flags.repeat}`;
         rep.classList.remove('bump'); void rep.offsetWidth; rep.classList.add('bump');
       }
+    }
+    if (m.flags?.translation && !el.querySelector('.tr')) { // the translation arrived after the message
+      const bd = el.matches('.body') ? el : el.querySelector('.body');
+      const tr = translation(m);
+      if (bd && tr) { tr.classList.add('tr-in'); bd.appendChild(tr); }
     }
     if (hideAfter()) scheduleHide(el, hideAfter() * 2);
   }

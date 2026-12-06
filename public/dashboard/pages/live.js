@@ -43,6 +43,8 @@
       if ((p.type === 'emote' || p.type === 'cheer') && /^https:\/\//.test(p.url)) t.append(h('img', { class: 'e', src: p.url, alt: p.name, title: p.name, referrerpolicy: 'no-referrer' }));
       else t.append(p.text || p.name || '');
     }
+    const tr = m.flags?.translation;
+    if (tr?.text) t.append(h('span', { class: 'tr', title: tr.guess ? 'Read as romanised Sinhala: a best guess' : `Translated from ${tr.from}` }, icon('chat'), tr.text, tr.guess ? h('small', { text: ' (guess)' }) : null));
     const av = h('img', { class: 'av', src: /^(https:\/\/|\/avatar\/)/.test(m.user.avatar) ? m.user.avatar : `/avatar/default/${encodeURIComponent(m.user.name)}`, alt: '', loading: 'lazy', referrerpolicy: 'no-referrer' });
     if (m.flags?.repeat > 1) t.append(h('span', { class: 'rep', text: `\u00d7${m.flags.repeat}` }));
     const hidden = MG.hidden.has(m.id) || !!m.flags?.filtered;
@@ -55,6 +57,7 @@
     // a quick button on each message (shows on hover, always reachable with the keyboard)
     if (!hidden) el.append(h('div', { class: 'fi-act' },
       MG.st.settings.qna?.enabled && m.type === 'chat' ? h('button', { type: 'button', class: 'icon-btn sm', title: 'Show on stream as a question (Q&A)', 'aria-label': `Show the message from ${m.user.name} as a question`, onclick: e => { e.stopPropagation(); MG.api('POST', '/api/qna/add', { id: m.id, show: true }).then(() => MG.toast('On screen as a question'), err => MG.toast(err.message, true)); } }, icon('help')) : null,
+      MG.st.settings.translate?.enabled && m.type === 'chat' && !tr ? h('button', { type: 'button', class: 'icon-btn sm', title: 'Translate this message', 'aria-label': `Translate the message from ${m.user.name}`, onclick: async e => { e.stopPropagation(); try { const r = await MG.api('POST', '/api/translate', { id: m.id }); if (!r.translation) MG.toast('It’s already in your language'); } catch (err) { MG.toast(err.message, true); } } }, icon('type')) : null,
       ['join', 'like'].includes(m.type) ? null : h('button', { type: 'button', class: `icon-btn sm ${isPinned ? 'on' : ''}`, title: isPinned ? 'Unpin from the overlay' : 'Pin on the overlay: it stays at the top until you unpin it', 'aria-label': `${isPinned ? 'Unpin' : 'Pin'} the message from ${m.user.name}`, 'aria-pressed': String(isPinned), onclick: e => { e.stopPropagation(); MG.pin(isPinned ? null : m.id); } }, icon('pin')),
       h('button', { type: 'button', class: 'icon-btn sm', title: 'Hide this message from the overlay', 'aria-label': `Hide the message from ${m.user.name} from the overlay`, onclick: e => { e.stopPropagation(); hide([m.id]); } }, icon('eyeoff'))));
     el.addEventListener('click', e => { if (selecting && !e.target.closest('button')) togglePick(m.id, e.shiftKey); });

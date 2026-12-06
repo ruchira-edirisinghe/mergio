@@ -13,6 +13,7 @@ const followers = require('./followers');
 const obsdocks = require('./obsdocks');
 const tts = require('./tts');
 const golive = require('./golive');
+const translate = require('./translate');
 const discord = require('./discord');
 const stream = require('./stream');
 const follows = require('./stream/follows');
@@ -460,6 +461,13 @@ function createServer(manager, { onQuit }) {
           obsdocks.stopWaiting();
           return send(res, 200, await obsdocks.status(settings.get().advanced.port));
         }
+        // translate one message (the Live chat page's Translate button); the overlays get it with the message
+        if (p === '/api/translate' && req.method === 'POST') {
+          const msg = manager.recent.find(x => x.id === String(body.id || ''));
+          if (!msg) return send(res, 404, { error: 'That message is no longer here.' });
+          if (!msg.flags?.translation && await translate.message(msg, settings.get().translate.target)) manager.emit('message', msg);
+          return send(res, 200, { translation: msg.flags?.translation || null });
+        }
         if (p === '/api/hide' && req.method === 'POST') {
           const ids = messageIds(body.ids);
           if (!ids.length) return send(res, 400, { error: 'Pick at least one message.' });
@@ -591,6 +599,8 @@ function createServer(manager, { onQuit }) {
   // who chatted, gifted and followed: per stream and across streams
   history.start(manager);
   recap.start();
+  // auto-translate (when it's on) adds translations to messages and sends them again
+  translate.start(manager);
 
   return server;
 }
