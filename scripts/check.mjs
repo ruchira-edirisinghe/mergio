@@ -770,6 +770,48 @@ console.log('Translate');
   fake.close();
 }
 
+console.log('Read chat aloud');
+{
+  const ct = require(join(root, 'src/chattts.js'));
+  const { EventEmitter } = require('node:events');
+  const mgr = new EventEmitter();
+  ct.start(mgr);
+  let n = 0;
+  const chat = (name, text, extra = {}) => ({ id: `ct${n++}`, platform: 'twitch', type: 'chat', user: { id: name, name, roles: {} }, parts: [{ type: 'text', text }], flags: {}, ...extra });
+  const send = m => { mgr.emit('message', m); return m.flags.speak ? ct.textFor(m.id) : ''; };
+  test('off by default; with !say only the command is read, with the name', () => {
+    ct.forget();
+    settings.update({ chatTts: { enabled: false } });
+    assert.equal(send(chat('ann', '!say hello there')), '');
+    settings.update({ chatTts: { enabled: true, who: 'command', command: '!say', cooldown: 0, minLength: 3, sayName: true, skipLinks: true }, general: { blockedWords: 'spoiler' } });
+    assert.equal(send(chat('ann', '!say hello there')), 'ann says: hello there');
+    assert.equal(send(chat('bob', 'hello there')), '');
+    assert.equal(send(chat('cy', '!say hi')), '', 'too short');
+    assert.equal(send(chat('dee', '!say big spoiler ahead')), '', 'blocked word');
+    assert.equal(send(chat('eve', '!say see https://x.example ok')), 'eve says: see ok');
+    const f = chat('fay', '!say filtered one'); f.flags.filtered = 'caps';
+    assert.equal(send(f), '');
+  });
+  test('the same person waits for the cooldown', () => {
+    settings.update({ chatTts: { cooldown: 30 } });
+    assert.equal(send(chat('gus', '!say first one')), 'gus says: first one');
+    assert.equal(send(chat('gus', '!say second one')), '');
+    settings.update({ chatTts: { cooldown: 0 } });
+  });
+  test('supporters only: people who gifted, subbed or cheered this session', () => {
+    settings.update({ chatTts: { who: 'supporters' } });
+    assert.equal(send(chat('hal', 'thanks for the stream')), '');
+    mgr.emit('message', { id: 'cheer1', platform: 'twitch', type: 'cheer', user: { id: 'hal', name: 'hal' }, parts: [], event: { kind: 'cheer' }, flags: {} });
+    assert.equal(send(chat('hal', 'thanks for the stream')), 'hal says: thanks for the stream');
+    assert.equal(send(chat('hal', '!other command')), '', 'other commands are not read');
+  });
+  test('long messages are cut at a word', () => {
+    settings.update({ chatTts: { who: 'everyone', maxLength: 20, sayName: false } });
+    assert.equal(send(chat('ida', 'one two three four five six seven')), 'one two three four…');
+    settings.update({ chatTts: { enabled: false, who: 'command', maxLength: 150, sayName: true, cooldown: 15 }, general: { blockedWords: '' } });
+  });
+}
+
 console.log('Local server security');
 {
   const http = require('node:http');
