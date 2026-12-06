@@ -41,6 +41,7 @@ const enabled = () => settings.get().history.enabled;
 let viewers = read(VIEWERS, {});
 if (!viewers || typeof viewers !== 'object' || Array.isArray(viewers)) viewers = {};
 let saveT = null;
+let made = 0; // counts the streams started since Mergio opened (part of each stream id)
 const saveViewers = () => { clearTimeout(saveT); saveT = setTimeout(() => write(VIEWERS, viewers), 2000); };
 
 /** One person on one platform: by their id where the platform gives one, else their login or name. */
@@ -73,7 +74,7 @@ let session = read(CURRENT, null);
 let lastLive = session?.lastLive || 0;
 
 function newSession() {
-  return { id: new Date().toISOString().replace(/[:.]/g, '-'), start: Date.now(), end: 0, lastLive: Date.now(), peaks: {}, peakTotal: 0, messages: 0, perPlatform: {},
+  return { id: `${new Date().toISOString().replace(/[:.]/g, '-')}-${(++made).toString(36)}`, start: Date.now(), end: 0, lastLive: Date.now(), peaks: {}, peakTotal: 0, messages: 0, perPlatform: {},
     chatters: {}, gifters: {}, followers: [], subs: [], biggest: null, firstTimers: [] };
 }
 let curT = null;
