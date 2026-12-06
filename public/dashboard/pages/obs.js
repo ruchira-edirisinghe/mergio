@@ -55,6 +55,7 @@
     return [
       overlayCard({ cls: 'ov-viewers', ic: 'raid', title: 'Viewer count', text: 'How many people watch right now, in total and on each platform.', o: MG.overlays.viewers, url: st.viewersUrl, name: 'Mergio Viewers', w: 800, ht: 200, extra: more('viewers', 'Pick a style') }),
       overlayCard({ cls: 'ov-followers', ic: 'target', title: 'Follower goals', text: 'Your follower counts with goals and progress bars.', o: MG.overlays.followers, url: st.followersUrl, name: 'Mergio Followers', w: 1000, ht: 300, extra: more('followers', 'Pick a style') }),
+      overlayCard({ cls: 'ov-stage', ic: 'help', title: 'Stage overlay', text: 'Questions you pick on the Q&A page show big on stream.', o: MG.overlays.stage, url: st.stageUrl, name: 'Mergio Stage', w: 1920, ht: 1080 }),
     ];
   }
 

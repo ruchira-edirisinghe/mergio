@@ -54,6 +54,7 @@
       h('span', { class: 'pick', 'aria-hidden': 'true' }, icon('check')), av, h('div', { class: 'fb' }, head, t));
     // a quick button on each message (shows on hover, always reachable with the keyboard)
     if (!hidden) el.append(h('div', { class: 'fi-act' },
+      MG.st.settings.qna?.enabled && m.type === 'chat' ? h('button', { type: 'button', class: 'icon-btn sm', title: 'Show on stream as a question (Q&A)', 'aria-label': `Show the message from ${m.user.name} as a question`, onclick: e => { e.stopPropagation(); MG.api('POST', '/api/qna/add', { id: m.id, show: true }).then(() => MG.toast('On screen as a question'), err => MG.toast(err.message, true)); } }, icon('help')) : null,
       ['join', 'like'].includes(m.type) ? null : h('button', { type: 'button', class: `icon-btn sm ${isPinned ? 'on' : ''}`, title: isPinned ? 'Unpin from the overlay' : 'Pin on the overlay: it stays at the top until you unpin it', 'aria-label': `${isPinned ? 'Unpin' : 'Pin'} the message from ${m.user.name}`, 'aria-pressed': String(isPinned), onclick: e => { e.stopPropagation(); MG.pin(isPinned ? null : m.id); } }, icon('pin')),
       h('button', { type: 'button', class: 'icon-btn sm', title: 'Hide this message from the overlay', 'aria-label': `Hide the message from ${m.user.name} from the overlay`, onclick: e => { e.stopPropagation(); hide([m.id]); } }, icon('eyeoff'))));
     el.addEventListener('click', e => { if (selecting && !e.target.closest('button')) togglePick(m.id, e.shiftKey); });
