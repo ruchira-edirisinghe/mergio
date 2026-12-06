@@ -95,6 +95,95 @@
     },
   };
 
+  /* ---------- giveaway: entries open, then the reveal, then the winner ---------- */
+  const SPIN_MS = 6500, GACHA_MS = 2600;
+  function winnerCard(d) {
+    const w = d.winner;
+    const card = h('div', 'g-win');
+    const label = h('div', 'g-label');
+    label.append(C.icon('crown', 'g-ic'), h('span', null, 'Winner'));
+    const who = h('div', 'g-who');
+    who.append(avatar(w), h('b', null, w.name));
+    const plat = h('div', 'g-plat');
+    plat.append(C.icon(w.platform), h('span', null, C.NAMES[w.platform] || w.platform));
+    card.append(label, who, plat, d.prize ? h('div', 'g-prize', d.prize) : '');
+    return card;
+  }
+  function confetti(el) {
+    const box = h('div', 'confetti');
+    const colors = ['#f59e0b', '#ff2d8f', '#22d3ee', '#a3e635', '#8b5cf6', '#ffffff'];
+    for (let i = 0; i < 90; i++) {
+      const c = h('i');
+      c.style.left = `${Math.random() * 100}%`;
+      c.style.background = colors[i % colors.length];
+      c.style.animationDelay = `${Math.random() * 0.6}s`;
+      c.style.animationDuration = `${2.2 + Math.random() * 1.8}s`;
+      c.style.setProperty('--x', `${(Math.random() - 0.5) * 300}px`);
+      c.style.setProperty('--r', `${Math.random() * 720}deg`);
+      box.append(c);
+    }
+    el.append(box);
+    setTimeout(() => box.remove(), 5000);
+  }
+  function revealWinner(el, d) {
+    el.querySelector('.g-stagebox')?.classList.add('done');
+    const card = winnerCard(d);
+    el.append(card);
+    requestAnimationFrame(() => card.classList.add('in'));
+    confetti(el);
+  }
+  WIDGETS.giveaway = {
+    pos: () => S.giveaway?.position || 'center',
+    sig: d => `${d.id}|${d.phase}|${d.drawAt}|${d.style}`,
+    render(d) {
+      const G = S.giveaway || {};
+      const el = h('section', `w give ${d.phase} st-${d.style}`);
+      el.style.setProperty('--accent', G.accent || '#f59e0b');
+      el.style.setProperty('--size', G.size || 1);
+      const label = h('div', 'g-label');
+      label.append(C.icon('gift', 'g-ic'), h('span', null, 'Giveaway'));
+      if (d.phase === 'open') {
+        const count = h('div', 'g-count');
+        count.append(h('b', 'g-n', '0'), h('span', null, 'entered'));
+        el.append(label, d.prize ? h('h2', 'g-prize-big', d.prize) : '', h('p', 'g-how', `${d.who === 'subs' ? 'Subscribers: type' : 'Type'} ${d.command} in chat to enter`), count, h('div', 'g-recent'));
+        this.update(el, d);
+        return el;
+      }
+      // drawn: play the reveal once (a source that loads later just shows the winner)
+      const fresh = Date.now() - d.drawAt < 4000 && !matchMedia('(prefers-reduced-motion: reduce)').matches;
+      el.append(label, d.prize ? h('h2', 'g-prize-big', d.prize) : '');
+      if (d.style === 'gacha') {
+        const box = h('div', 'g-stagebox g-gacha');
+        const cap = h('div', 'capsule');
+        cap.append(h('div', 'cap-top'), h('div', 'cap-bottom'), h('div', 'cap-band'));
+        box.append(h('div', 'g-rays'), cap);
+        el.append(box);
+        if (fresh) setTimeout(() => { box.classList.add('open'); setTimeout(() => revealWinner(el, d), 450); }, GACHA_MS);
+        else revealWinner(el, d);
+      } else {
+        const box = h('div', 'g-stagebox g-roulette');
+        const strip = h('div', 'g-strip');
+        for (const p of d.reel) { const t = h('div', `g-tile p-${p.platform}`); t.style.setProperty('--pc', C.COLORS[p.platform] || '#888'); t.append(avatar(p), h('span', null, p.name)); strip.append(t); }
+        box.append(strip, h('div', 'g-pointer'));
+        el.append(box);
+        const STEP = 212, VIEW = 1100;
+        const target = -(d.winAt * STEP - (VIEW / 2 - 100)) - (Math.random() * 140 - 70);
+        if (fresh) {
+          requestAnimationFrame(() => requestAnimationFrame(() => { strip.style.transition = `transform ${SPIN_MS}ms cubic-bezier(.06, .62, .1, 1)`; strip.style.transform = `translateX(${target}px)`; }));
+          setTimeout(() => { strip.style.transition = 'transform .5s ease'; strip.style.transform = `translateX(${-(d.winAt * STEP - (VIEW / 2 - 100))}px)`; strip.children[d.winAt]?.classList.add('hit'); setTimeout(() => revealWinner(el, d), 700); }, SPIN_MS + 100);
+        } else { strip.style.transform = `translateX(${-(d.winAt * STEP - (VIEW / 2 - 100))}px)`; strip.children[d.winAt]?.classList.add('hit'); revealWinner(el, d); }
+      }
+      return el;
+    },
+    update(el, d) {
+      if (d.phase !== 'open') return;
+      const n = el.querySelector('.g-n');
+      if (n) C.roll(n, d.count);
+      const rec = el.querySelector('.g-recent');
+      if (rec) rec.replaceChildren(...d.recent.map(p => { const c = h('span', 'g-chip'); c.style.setProperty('--pc', C.COLORS[p.platform] || '#888'); c.append(avatar(p), h('span', null, p.name)); return c; }));
+    },
+  };
+
   function draw() {
     if (!S) return;
     const want = demo || (preview && !Object.keys(state).length) ? sample() : state;
@@ -118,7 +207,7 @@
   }
 
   function sample() {
-    return { poll: { id: 'demo', question: 'Which game next stream?', options: [{ text: 'GTA VI', votes: 48 }, { text: 'Minecraft', votes: 27 }, { text: 'Valorant', votes: 15 }], total: 90, endsAt: Date.now() + 42000, ended: false, winners: [] }, qna: { id: 'demo', at: 1, platform: 'youtube', user: { name: 'PixelPanda', avatar: '' }, text: 'What game are you playing next week, and will you stream it on Kick too?' } };
+    return { giveaway: { id: 'demo', prize: 'Steam gift card', command: '!join', who: 'everyone', phase: 'open', style: S.giveaway?.style || 'roulette', count: 128, recent: [{ name: 'PixelPanda', platform: 'youtube' }, { name: 'Kumari', platform: 'tiktok' }, { name: 'TurboTaco', platform: 'twitch' }, { name: 'Dilan_LK', platform: 'kick' }] }, poll: { id: 'demo', question: 'Which game next stream?', options: [{ text: 'GTA VI', votes: 48 }, { text: 'Minecraft', votes: 27 }, { text: 'Valorant', votes: 15 }], total: 90, endsAt: Date.now() + 42000, ended: false, winners: [] }, qna: { id: 'demo', at: 1, platform: 'youtube', user: { name: 'PixelPanda', avatar: '' }, text: 'What game are you playing next week, and will you stream it on Kick too?' } };
   }
 
   function connect() {
