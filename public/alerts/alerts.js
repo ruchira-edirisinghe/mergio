@@ -318,6 +318,34 @@
     return fx;
   }
 
+  /* ---------------- your own sounds and pictures (Alerts > Sounds & GIFs) ---------------- */
+  // tier names as the rules store them: common, rare, epic, legendary (TIER_NAMES, lower case)
+  function mediaFor(m) {
+    const A = S.alertMedia;
+    if (!A?.enabled || !Array.isArray(A.rules)) return null;
+    const ev = m.event || {}, tier = TIER_NAMES[tierOf(m)].toLowerCase();
+    const what = `${ev.title || ''} ${ev.amount || ''} ${ev.name || ''}`.toLowerCase();
+    return A.rules.find(r => (r.platform === 'any' || r.platform === m.platform) && (r.sound || r.image) &&
+      (r.when === 'tier' ? r.tier === tier : r.when === 'kind' ? (ev.kind || m.type) === r.kind : !!r.gift && what.includes(r.gift.toLowerCase()))) || null;
+  }
+  function addMedia(el, rule) {
+    if (!rule?.image) return;
+    const isVideo = !!rule.video;
+    const pic = h(isVideo ? 'video' : 'img', 'alert-media');
+    pic.src = `/media/${rule.image}`;
+    if (isVideo) { pic.muted = true; pic.loop = true; pic.autoplay = true; pic.playsInline = true; } else pic.alt = '';
+    pic.style.setProperty('--ms', rule.size || 1);
+    el.prepend(pic);
+  }
+  let mediaAudio = null;
+  function playMedia(rule) {
+    if (isPreview) return;
+    try { mediaAudio?.pause(); } catch { /* none */ }
+    mediaAudio = new Audio(`/media/${rule.sound}`);
+    mediaAudio.volume = Math.min(1, Math.max(0, Number(rule.volume ?? 0.8)));
+    mediaAudio.play().catch(() => {});
+  }
+
   /* ---------------- sound: made on the fly in shared/sounds.js (no files) ---------------- */
   function chime(kind, tier) {
     if (!S.alerts.sound || isPreview || !window.mergioSound) return;
@@ -416,10 +444,12 @@
     shown.add(m.id);
     if (shown.size > 500) shown.delete(shown.values().next().value);
     const el = build(m);
+    const rule = mediaFor(m);
+    addMedia(el, rule);
     stage.appendChild(el);
     current = { m, el, timer: 0, shown: Date.now() };
     hold(S.alerts.duration);
-    chime(m.event.kind || m.type, tierOf(m));
+    if (rule?.sound) playMedia(rule); else chime(m.event.kind || m.type, tierOf(m));
     readAloud(m, el);
   }
 
