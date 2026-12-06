@@ -154,7 +154,7 @@ const DEFAULTS = {
   },
   twitch: { messages: true, cheers: true, announcements: true, subs: true, giftSubs: true, raids: true, redemptions: true, watchStreaks: true, follows: true, joins: false, sharedChat: 'show', thirdPartyEmotes: true },
   youtube: { messages: true, superChats: true, superStickers: true, memberships: true, giftedMemberships: true, milestones: true, subscribers: true },
-  kick: { messages: true, subs: true, giftSubs: true, hosts: true, rewards: true, kicksGifts: true, follows: true },
+  kick: { messages: true, subs: true, giftSubs: true, hosts: true, rewards: true, kicksGifts: true, follows: true, thirdPartyEmotes: true },
   tiktok: { messages: true, joins: true, gifts: true, likes: true, follows: true, shares: false, subs: true, minGiftDiamonds: 0 },
   facebook: { messages: true },
   golive: {

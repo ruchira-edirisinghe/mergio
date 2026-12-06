@@ -44,6 +44,7 @@
       ['kicksGifts', 'Kicks', "Kick's own gifts", 'kicks'],
       ['hosts', 'Hosts', 'When another channel hosts you', null],
       ['rewards', 'Reward redemptions', 'Channel reward messages', null],
+      ['thirdPartyEmotes', '7TV emotes', 'Show emotes from 7TV (global and your channel’s set)', null],
     ],
     facebook: [['messages', 'Comments', 'Live comments (needs a Page token)', 'facebook']],
   };
