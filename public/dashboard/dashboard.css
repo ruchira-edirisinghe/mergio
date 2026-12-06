@@ -1456,3 +1456,26 @@ dialog.vc { width: min(520px, calc(100vw - 32px)); }
 .vc-look input:focus { border-color: var(--accent); }
 .vc-look.dim { opacity: .5; }
 @media (max-width: 760px) { .vc-look { grid-template-columns: minmax(0, 1fr); } }
+
+/* ---------- Recap ---------- */
+.rc-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin: 6px 0 14px; }
+.rc-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; }
+.rc-tile { display: grid; gap: 2px; padding: 12px 14px; border-radius: 14px; background: var(--panel-2); border: 1px solid var(--line); }
+.rc-tile svg { width: 18px; height: 18px; color: var(--accent); }
+.rc-tile b { font-size: 24px; letter-spacing: -.02em; }
+.rc-tile span { color: var(--muted); font-size: 12.5px; }
+.rc-tile small { color: var(--faint); font-size: 11.5px; }
+.rc-big { display: flex; align-items: center; gap: 10px; margin-top: 12px; padding: 10px 14px; border-radius: 12px; background: rgba(255,211,110,.08); border: 1px solid rgba(255,211,110,.3); }
+.rc-big svg { width: 18px; height: 18px; color: #ffd36e; }
+.rc-lists { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; margin: 14px 0; }
+.rc-list h3 { margin: 0 0 8px; font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: .08em; }
+.rc-list ol { margin: 0; padding: 0; list-style: none; display: grid; gap: 4px; counter-reset: rc; }
+.rc-list li { display: grid; grid-template-columns: 22px 16px minmax(0, 1fr) auto; align-items: center; gap: 8px; padding: 6px 10px; border-radius: 9px; background: var(--panel-2); counter-increment: rc; }
+.rc-list li::before { content: counter(rc); color: var(--faint); font-weight: 700; font-size: 12px; }
+.rc-list li svg { width: 15px; height: 15px; }
+.rc-n { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
+.rc-v { color: var(--muted); font-size: 12.5px; font-variant-numeric: tabular-nums; }
+.rc-credits { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: 16px; align-items: start; }
+.rc-frame { width: 100%; aspect-ratio: 16 / 9; border: 1px solid var(--line); border-radius: 12px; background: #000; }
+.rc-url { padding: 6px 10px; border-radius: 8px; background: #0d0d14; border: 1px solid var(--line-2); font-size: 12.5px; }
+@media (max-width: 900px) { .rc-credits { grid-template-columns: minmax(0, 1fr); } }
