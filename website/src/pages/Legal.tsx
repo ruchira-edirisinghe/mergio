@@ -6,7 +6,7 @@ import { REPO } from '../lib/links';
 
 export type LegalDoc = 'privacy' | 'terms';
 
-const UPDATED = '28 November 2026';
+const UPDATED = '6 December 2026';
 const CREATOR = { name: 'Ruchira Edirisinghe', url: 'https://ruchiraedirisinghe.vercel.app' };
 const ISSUES = `${REPO}/issues/new/choose`;
 const LICENSE = `${REPO}/blob/main/LICENSE`;
@@ -50,8 +50,8 @@ const PRIVACY: Doc = {
   tagline: 'Mergio runs on your own computer. There is no Mergio account, no Mergio server and nothing to sign up for, so there is very little to say. Here is all of it.',
   summary: [
     { icon: UserX, title: 'No account, no tracking', text: 'Mergio has no sign-up, no analytics and no ads. The developer never sees who uses it.' },
-    { icon: HardDrive, title: 'Your data stays with you', text: 'Settings and keys are saved in a file on your computer. Chat and counts are shown live and not saved.' },
-    { icon: Unplug, title: 'Direct connections', text: 'Mergio talks straight to YouTube, Twitch, Kick, TikTok and Facebook from your PC. Nothing goes through us.' },
+    { icon: HardDrive, title: 'Your data stays with you', text: 'Settings, keys and sign-ins are saved on your computer. Chat messages are shown live and never saved.' },
+    { icon: Unplug, title: 'Direct connections', text: 'Mergio talks straight to YouTube, Twitch, Kick, TikTok, Facebook and the few services below from your PC. Nothing goes through us.' },
     { icon: Ban, title: 'Nothing sold or shared', text: 'There is no data to sell. Mergio never sends your information to the developer.' },
   ],
   sections: [
@@ -71,9 +71,14 @@ const PRIVACY: Doc = {
           <LI><B>A log</B> (<Code>mergio.log</Code>): connection messages like "connected" or "reconnecting", to help you fix problems. It isn't sent anywhere.</LI>
           <LI><B>A picture cache</B>: links to viewers' public profile pictures, so they load faster next time.</LI>
           <LI><B>Go-live posts</B> (<Code>golive.json</Code>): which streams were already posted to Discord (their links and titles) and your last ten posts, so a stream is never posted twice.</LI>
+          <LI><B>Your sign-ins</B> (<Code>accounts.json</Code>): if you sign in to Twitch, YouTube or Kick on the Stream info page, the access tokens those sites give Mergio, so it can change your stream's title, game, tags and thumbnail and receive follow and subscriber alerts. They stay in this file, are only sent back to the site that issued them, and are deleted when you sign out.</LI>
+          <LI><B>Stream info</B> (<Code>streaminfo.json</Code> and <Code>stream-thumbs</Code>): the title, game, tags, description, presets and thumbnails you set on the Stream info page. <Code>subscribers-seen.json</Code> remembers which YouTube subscribers already got an alert, so nobody is announced twice.</LI>
+          <LI><B>Stream history</B> (the <Code>history</Code> folder): for the recap, the credits roll, the FIRST TIME and regulars tags and the viewer card, Mergio remembers each viewer's name and platform, when it first and last saw them, how many streams they came to and how many messages, gifts and follows they sent, plus each stream's totals. The text of messages is not saved. Switch it off or press <B>Forget everything</B> on the Community page at any time.</LI>
+          <LI><B>Your sounds and pictures</B> (the <Code>media</Code> folder): sounds, GIFs and pictures you upload for alerts. Mergio only accepts real sound and picture files and shows them only on your own alerts overlay.</LI>
           <LI><B>A browser profile</B> (<Code>browser-profile</Code>): used only by the hidden Edge or Chrome window that reads TikTok and Facebook follower counts. It holds that window's cookies and cache, never your own browser's.</LI>
         </UL>
-        <P>Chat messages, gifts, alerts, viewer counts and follower counts are kept in memory while Mergio runs and shown on your overlays. They are not saved to disk. Delete the data folder and everything Mergio stored is gone.</P>
+        <P>Chat messages, gifts, alerts, viewer counts and follower counts are kept in memory while Mergio runs and shown on your overlays. Messages are never saved to disk; stream history keeps only the names and counts described above. Delete the data folder and everything Mergio stored is gone.</P>
+        <P>If you switch on <B>OBS actions</B>, Mergio connects to OBS's own WebSocket server on your computer (or the computer you name on your own network) to switch scenes, show sources and play media. The OBS password is kept in <Code>config.json</Code> with your other keys.</P>
         <P>If you press <B>Install the docks in OBS</B>, Mergio adds its three docks (Mergio Chat, Mergio Gifts and Mergio Viewers) to OBS Studio's own settings file (<Code>user.ini</Code>, or <Code>global.ini</Code> in older versions) while OBS is closed. If OBS is open when you press it, Mergio waits and adds them as soon as OBS closes, unless you press Cancel. It keeps a copy of that file the first time, named <Code>.mergio-backup</Code>, and leaves any docks you added yourself alone. Nothing else in OBS is changed, and you can remove the docks in OBS at any time.</P>
         <P>If you switch on <B>Read messages aloud</B>, the voice comes from your own computer (Windows speech, <Code>say</Code> on macOS, <Code>espeak-ng</Code> on Linux). It works offline: the audio is made on your PC, kept in memory only while it plays and never sent anywhere.</P>
         <P>The <B>Android app</B> works the same way on your phone: Mergio runs inside the app and connects to each platform itself. Your settings stay in the app's own storage on the phone, read aloud uses the phone's own voice, and nothing goes through a Mergio server. Uninstalling the app deletes everything it saved. When you share your status picture, the app saves it in its own cache and hands it only to the app you pick (such as WhatsApp), and <B>Save picture</B> puts a copy in your phone's Pictures folder.</P>
@@ -90,9 +95,12 @@ const PRIVACY: Doc = {
           ['Kick', 'https://kick.com/privacy-policy', 'Reading public chat, gifts, follows and the follower and viewer counts.', 'The channel you watch.'],
           ['TikTok', 'https://www.tiktok.com/legal/privacy-policy', 'Reading the LIVE chat, gifts, likes and viewer count. The follower count is read from the public profile page in a hidden Edge or Chrome window.', 'The TikTok username you watch.'],
           ['Euler Stream', 'https://www.eulerstream.com', 'Signing the TikTok LIVE connection (the community library Mergio uses for TikTok needs this).', 'The TikTok username you watch, and your signing key if you add one.'],
-          ['Facebook (Meta)', 'https://www.facebook.com/privacy/policy/', 'Reading comments on your Page\'s live videos and the Page\'s follower count with the Page token you provide. Without a token, the follower count is read from the public Page in a hidden Edge or Chrome window.', 'Your Page token and Page ID.'],
-          ['Discord', 'https://discord.com/privacy', 'Posting your go-live message with your own bot, only if you turn it on and only to the channels you name. Before posting, the bot reads the channel\'s recent messages to check the stream isn\'t there already.', 'Your bot token, the stream\'s title and links, and the server, channel and role names you enter.'],
-          ['7TV, BetterTTV, FrankerFaceZ', 'https://7tv.app', 'Showing community emotes in Twitch chat (can be turned off).', 'The Twitch channel you watch.'],
+          ['Facebook (Meta)', 'https://www.facebook.com/privacy/policy/', 'Reading comments on your Page\'s live videos and the Page\'s follower count with the Page token you provide, and, only when you send it from the Stream info page, changing your live video\'s title and description. Without a token, the follower count is read from the public Page in a hidden Edge or Chrome window.', 'Your Page token, Page ID and the title and description you send.'],
+          ['Twitch, Google (YouTube) and Kick sign-in', 'https://policies.google.com/privacy', 'Only if you sign in on the Stream info page: changing your stream\'s title, game, tags, description and thumbnail, searching their game lists, and receiving Twitch follow and YouTube subscriber alerts. You sign in on their own pages and can revoke access there at any time.', 'Your sign-in tokens and the stream info you send.'],
+          ['Discord', 'https://discord.com/privacy', 'Posting your go-live message (and, if you turn it on, your stream recap) with your own bot, only to the channels you name. Before posting, the bot reads the channel\'s recent messages to check the stream isn\'t there already.', 'Your bot token, the stream\'s title and links, the recap numbers, and the server, channel and role names you enter.'],
+          ['Google Translate', 'https://policies.google.com/privacy', 'Translating chat messages, only if you switch translation on: the messages you translate (or every message in another language, with automatic translation). Romanised Sinhala is read with Google Input Tools.', 'The text of those messages.'],
+          ['ivr.fi', 'https://api.ivr.fi', 'Checking how old a Twitch chatter\'s account is, only if you switch on the new-accounts chat filter.', 'That chatter\'s username.'],
+          ['7TV, BetterTTV, FrankerFaceZ', 'https://7tv.app', 'Showing community emotes in Twitch chat, and 7TV emotes in Kick chat (can be turned off).', 'The Twitch or Kick channel you watch.'],
           ['decapi.me', 'https://decapi.me', 'A backup way to find a Twitch chatter\'s profile picture.', 'That chatter\'s username.'],
           ['pronouns.alejo.io', 'https://pronouns.alejo.io', 'Showing chatters\' pronouns, only if you turn that on.', 'Twitch chatters\' usernames.'],
           ['Google Fonts', 'https://policies.google.com/privacy', 'Loading the font you pick for the overlay.', 'The font name.'],
@@ -105,7 +113,7 @@ const PRIVACY: Doc = {
     {
       id: 'facebook', title: 'Facebook data and how to delete it',
       body: <>
-        <P>If you connect a Facebook Page, Mergio uses your Page access token only to read comments on that Page's live videos and show them on your overlay. It does not post, like, message or change anything, and it never sends Facebook data to the developer or anyone else.</P>
+        <P>If you connect a Facebook Page, Mergio uses your Page access token to read comments on that Page's live videos and show them on your overlay. The only thing it ever changes is your live video's title and description, and only when you send them from the Stream info page. It does not post, like or message, and it never sends Facebook data to the developer or anyone else.</P>
         <P id="data-deletion">To remove your Facebook data from Mergio:</P>
         <UL>
           <LI>In Mergio, open <B>Settings &gt; Accounts &amp; keys</B> and clear the Facebook Page token, or remove the Facebook chat from <B>Chats</B>.</LI>
