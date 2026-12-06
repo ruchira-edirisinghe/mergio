@@ -21,6 +21,7 @@ const recap = require('./recap');
 const stage = require('./stage');
 const qna = require('./qna');
 const poll = require('./poll');
+const giveaway = require('./giveaway');
 const { checkToken: checkFacebookToken } = require('./connectors/facebook');
 const { isSea, fetchJson, log, DATA_DIR } = require('./util');
 const pkg = require('../package.json');
@@ -437,6 +438,17 @@ function createServer(manager, { onQuit }) {
         if (p === '/api/poll/hide' && req.method === 'POST') return send(res, 200, poll.hide());
         if (p === '/api/poll/show' && req.method === 'POST') return send(res, 200, poll.show());
         if (p === '/api/poll/clear' && req.method === 'POST') return send(res, 200, poll.clear());
+        // giveaways: open entries, draw (and draw again), open entries again, hide or show, finish
+        if (p === '/api/giveaway' && req.method === 'GET') return send(res, 200, giveaway.view());
+        if (p === '/api/giveaway/start' && req.method === 'POST') {
+          if (!settings.get().giveaway.enabled) return send(res, 400, { error: 'Turn on giveaways first.' });
+          return send(res, 200, giveaway.startGiveaway(body));
+        }
+        if (p === '/api/giveaway/draw' && req.method === 'POST') { try { return send(res, 200, giveaway.draw()); } catch (e) { return send(res, 400, { error: e.message }); } }
+        if (p === '/api/giveaway/reopen' && req.method === 'POST') return send(res, 200, giveaway.reopen());
+        if (p === '/api/giveaway/hide' && req.method === 'POST') return send(res, 200, giveaway.hide());
+        if (p === '/api/giveaway/show' && req.method === 'POST') return send(res, 200, giveaway.show());
+        if (p === '/api/giveaway/clear' && req.method === 'POST') return send(res, 200, giveaway.clear());
         if (p === '/api/obs/docks' && req.method === 'GET') return send(res, 200, await obsdocks.status(settings.get().advanced.port));
         if (p === '/api/obs/docks' && req.method === 'POST') {
           // OBS open: Mergio waits and adds the docks the moment it closes, then tells the panel
@@ -566,6 +578,8 @@ function createServer(manager, { onQuit }) {
   qna.start(manager);
   poll.events.on('change', view => broadcast({ op: 'poll', poll: view }));
   poll.start(manager);
+  giveaway.events.on('change', view => broadcast({ op: 'giveaway', giveaway: view }));
+  giveaway.start(manager);
   // follower counts are looked up only while an overlay or the Follower goals page shows them
   followers.start(() => overlayStatus().followers.count > 0);
   // the go-live post watches the chats; the control panel hears about countdowns and posts
