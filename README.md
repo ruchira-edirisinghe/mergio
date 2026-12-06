@@ -35,6 +35,7 @@ Multistreaming means your viewers chat in five places. Mergio reads all of them 
 - 🎁 **The real thing, every time.** Real profile pictures, real TikTok and Kick gift pictures, combos that count up live, cheermotes and 7TV, BTTV and FFZ emotes (7TV on Kick too).
 - 🔔 **Alerts where you want them:** in the chat as calm lines, on their own overlay, or both. Fifteen styles: twelve game themes (Level up, Achievement, Loot drop, Arcade, Combo, Quest, Cyber HUD, Gacha pull, Item roulette, CRT broadcast, Transmission, Bounty poster) where bigger gifts get a rarer tier, plus Spotlight, Neon and Bubbly. Pick the colours, font, headline, what shows and one of seven sounds (a different one for each tier if you like), and add a pause between alerts. **Pause** or **Skip** alerts while you're live.
 - 🎵 **Your own sounds and GIFs:** upload MP3/WAV/OGG sounds and GIF/PNG/WebP/WebM pictures, then make rules like "Legendary tier", "Alert is a raid" or "Gift name has Galaxy". The first rule that fits plays your sound instead of the built-in one and shows your picture above the alert. Files stay in Mergio's data folder.
+- 🎬 **OBS actions:** let gifts and alerts control OBS through its built-in WebSocket server (OBS 28+). Make rules like "a Legendary gift switches to my Celebration scene for 8 seconds", "a raid shows the Confetti source" or "a gift named Galaxy plays my Air horn media source". Scenes and sources come from OBS as dropdowns, every rule has a **Test** button, and actions wait their turn so two big gifts don't fight over the scene. Off until you switch it on.
 - 🗣️ **Read aloud:** a voice reads Super Chats, Bits and other messages from the alerts overlay, so OBS records it with the alert. It uses your computer's own voices, works offline and never reads a message with a blocked word.
 - 🔊 **Read chat aloud:** the chat overlay reads messages with the same offline voice: only `!say` messages, everything from people who gifted, subbed or cheered this stream, or every message. It skips short messages, links, blocked words and filtered messages, and waits before reading the same person again.
 - 👀 **Viewer count:** everyone watching on every platform, added up live, in five styles. Pick which platforms show, whether the total counts the hidden ones, and full or short numbers (1.2K).
@@ -160,6 +161,12 @@ Open **Add to OBS** (the button at the top of every page takes you there). It li
 The card turns green when OBS shows it. You never copy the link again: every change reaches OBS straight away. It works the same in Streamlabs, Meld, vMix, XSplit and TikTok LIVE Studio.
 
 <div align="center"><img src="docs/guide/05-add-to-obs.png" alt="The Add to OBS page with a card for each overlay" width="820"></div>
+
+#### Let gifts control OBS (optional)
+
+1. In OBS open **Tools → WebSocket Server Settings**, tick **Enable WebSocket server** and click **Show Connect Info**.
+2. In Mergio open **OBS actions**, switch on **Let alerts control OBS** and paste the password. The port is 4455 unless you changed it. For a two-PC setup, type the streaming PC's address under **Computer**.
+3. Press **Add a rule**: pick when it runs (a gift size, an alert kind or a gift name, on one platform or all), then what happens (switch scene and back, show a source for a few seconds, or restart a media source). Press **Test** to try it.
 
 ### Step 7 · Read every chat while you're live
 

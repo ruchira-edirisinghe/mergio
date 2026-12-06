@@ -6,7 +6,7 @@ const { DATA_DIR, log } = require('./util');
 const FILE = path.join(DATA_DIR, 'config.json');
 // Tokens, keys and private links, by section: the control panel only ever gets MASK back, never the saved value.
 const SECRETS = {
-  advanced: ['tiktokSignApiKey', 'facebookAccessToken', 'youtubeApiKey'],
+  advanced: ['tiktokSignApiKey', 'facebookAccessToken', 'youtubeApiKey', 'obsPassword'],
   golive: ['discordBotToken'],
 };
 const MASK = '•'.repeat(12);
@@ -76,6 +76,12 @@ const DEFAULTS = {
   alertMedia: {
     enabled: false,             // your own sounds and pictures for chosen alerts
     rules: [],                  // [{ id, when: tier|gift|kind, tier, gift, kind, platform, sound, image, volume, size }], first match wins
+  },
+  obsActions: {
+    enabled: false,             // gifts and other alerts can switch scenes and show sources in OBS (obs-websocket)
+    host: '127.0.0.1',
+    port: 4455,                 // OBS > Tools > WebSocket Server Settings (the password is kept in advanced.obsPassword)
+    rules: [],                  // [{ id, when: tier|kind|gift, tier, kind, gift, platform, do: scene|show|media, scene, source, seconds, back }]
   },
   general: {
     fadeMessages: false,        // messages disappear after hideAfter seconds
@@ -247,7 +253,7 @@ const DEFAULTS = {
     creditsChatters: true, creditsGifters: true, creditsFollowers: true, creditsSubs: true,
     creditsLoop: false,         // start again at the end (off = stays on the last screen)
   },
-  advanced: { configVersion: 3, port: 8787, openDashboardOnStart: true, tiktokSignApiKey: '', facebookAccessToken: '', youtubeApiKey: '', welcomeSeen: false, overlaySeen: false, styleSeen: false },
+  advanced: { configVersion: 3, port: 8787, openDashboardOnStart: true, tiktokSignApiKey: '', facebookAccessToken: '', youtubeApiKey: '', obsPassword: '', welcomeSeen: false, overlaySeen: false, styleSeen: false },
   sources: [],
   templates: { chat: [null, null, null], alerts: [null, null, null], viewers: [null, null, null], followers: [null, null, null] },
 };
@@ -305,6 +311,7 @@ const RANGES = {
   history: { regularFrom: [2, 100, true], creditsSpeed: [0.3, 4] },
   filters: { capsPercent: [40, 100, true], capsMin: [4, 100, true], repeatWindow: [5, 600, true], newAccountDays: [1, 365, true] },
   chatTts: { minLength: [0, 50, true], maxLength: [20, 300, true], cooldown: [0, 300, true], volume: [0, 1] },
+  obsActions: { port: [1, 65535, true] },
 };
 const SOUND_TYPES = ['chime', 'coin', 'levelup', 'arcade', 'soft', 'fanfare', 'sparkle'];
 const CHOICES = {
@@ -328,6 +335,7 @@ const CHOICES = {
 };
 const COLOR = /^#[\da-f]{6}$/i;
 const MEDIA_KINDS = ['follow', 'sub', 'giftsub', 'gift', 'cheer', 'superchat', 'supersticker', 'member', 'raid', 'redemption', 'powerup', 'share', 'milestone'];
+const OBS_KINDS = ['follow', 'sub', 'giftsub', 'gift', 'cheer', 'superchat', 'supersticker', 'member', 'raid', 'redemption', 'powerup', 'milestone'];
 // A Discord bot token is three dot-separated parts. One that doesn't look right keeps the one saved before.
 const BOT_TOKEN = /^[\w-]{20,40}\.[\w-]{4,12}\.[\w-]{20,80}$/;
 const GOLIVE_MAX = 1800; // Discord takes 2000 letters per message; leave room for the links
@@ -396,6 +404,22 @@ function validate(s, prev = DEFAULTS) {
     video: r.video === true,                 // the picture is a WebM video
     volume: num(r.volume, 0, 1, 0.8),
     size: num(r.size, 0.3, 3, 1),
+  }));
+  // OBS actions: this computer or one on your network, and well-formed rules
+  const oa = s.obsActions;
+  oa.host = /^[a-z0-9.-]{1,100}$/i.test(String(oa.host).trim()) ? String(oa.host).trim() : '127.0.0.1';
+  oa.rules = (Array.isArray(oa.rules) ? oa.rules : []).filter(r => r && typeof r === 'object').slice(0, 30).map((r, i) => ({
+    id: /^[a-z0-9]{1,16}$/.test(r.id) ? r.id : `o${i}${Date.now().toString(36)}`,
+    when: ['tier', 'gift', 'kind'].includes(r.when) ? r.when : 'tier',
+    tier: ['common', 'rare', 'epic', 'legendary'].includes(r.tier) ? r.tier : 'legendary',
+    gift: plain(r.gift, 60),
+    kind: OBS_KINDS.includes(r.kind) ? r.kind : 'raid',
+    platform: ['any', 'youtube', 'twitch', 'kick', 'tiktok', 'facebook'].includes(r.platform) ? r.platform : 'any',
+    do: ['scene', 'show', 'media'].includes(r.do) ? r.do : 'scene',
+    scene: plain(r.scene, 200),
+    source: plain(r.source, 200),
+    seconds: Math.min(120, Math.max(1, Math.round(Number(r.seconds) || 8))),
+    back: r.back !== false,
   }));
   return s;
 }
