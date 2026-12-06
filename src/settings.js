@@ -73,6 +73,19 @@ const DEFAULTS = {
     showLikes: true,            // TikTok likes in the chat
     uwuMode: false,
   },
+  filters: {
+    caps: false,                // too many capital letters
+    capsPercent: 70,            // this share of the letters (%)
+    capsMin: 12,                // only messages with at least this many letters
+    capsAction: 'hide',         // hide | lower (show it in lower case)
+    links: false,               // hide links, except to the sites below
+    linksAllow: 'youtube.com, youtu.be, twitch.tv, kick.com, tiktok.com, clips.twitch.tv',
+    repeats: false,             // the same message again within repeatWindow seconds folds into the first one (×3)
+    repeatWindow: 30,
+    newAccounts: false,         // hide Twitch accounts younger than newAccountDays
+    newAccountDays: 7,
+    exempt: 'vips',             // who the filters leave alone: nobody | subs | vips | mods (you always)
+  },
   alerts: {
     placement: 'chat',          // chat | overlay (own browser source) | both
     duration: 6,                // seconds each alert stays on the alerts overlay
@@ -239,6 +252,7 @@ const RANGES = {
   tiktok: { minGiftDiamonds: [0, 100000, true] },
   golive: { delay: [0, 600, true] },
   history: { regularFrom: [2, 100, true], creditsSpeed: [0.3, 4] },
+  filters: { capsPercent: [40, 100, true], capsMin: [4, 100, true], repeatWindow: [5, 600, true], newAccountDays: [1, 365, true] },
 };
 const SOUND_TYPES = ['chime', 'coin', 'levelup', 'arcade', 'soft', 'fanfare', 'sparkle'];
 const CHOICES = {
@@ -252,6 +266,7 @@ const CHOICES = {
   viewers: { style: ['pill', 'glass', 'neon', 'broadcast', 'minimal'], layout: ['line', 'row', 'column'], align: ['left', 'center', 'right'], numberFormat: ['full', 'short'] },
   followers: { style: ['panel', 'line', 'cards', 'neon', 'bars'], layout: ['line', 'row', 'column'], align: ['left', 'center', 'right'] },
   twitch: { sharedChat: ['show', 'highlight', 'hide'] },
+  filters: { capsAction: ['hide', 'lower'], exempt: ['nobody', 'subs', 'vips', 'mods'] },
   golive: { trigger: ['youtube', 'twitch', 'kick', 'tiktok', 'facebook', 'any'], statusTheme: ['thumb', 'neon', 'sunset', 'ocean', 'mono'] },
 };
 const COLOR = /^#[\da-f]{6}$/i;

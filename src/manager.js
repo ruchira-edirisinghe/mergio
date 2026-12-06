@@ -3,6 +3,7 @@ const { EventEmitter } = require('node:events');
 const history = require('./history');
 const settings = require('./settings');
 const stats = require('./stats');
+const chatfilter = require('./chatfilter');
 const { detect } = require('./detect');
 const { uid, log } = require('./util');
 const { TwitchConnector } = require('./connectors/twitch');
@@ -110,6 +111,14 @@ class Manager extends EventEmitter {
 
   onMessage(m) {
     history.observe(m); // counts it for the recap, and tags first-timers and regulars
+    // the chat filters may fold a repeat into an earlier message, or hold a message for a moment
+    const r = chatfilter.check(m, x => this.deliver(x));
+    if (r === 'drop') { if (m.sourceId) this.counts.set(m.sourceId, (this.counts.get(m.sourceId) || 0) + 1); return; }
+    if (r && typeof r.then === 'function') { r.then(() => this.deliver(m), () => this.deliver(m)); return; }
+    this.deliver(m);
+  }
+
+  deliver(m) {
     if (m.sourceId) this.counts.set(m.sourceId, (this.counts.get(m.sourceId) || 0) + 1);
     const i = this.recent.findIndex(x => x.id === m.id);
     if (i >= 0) this.recent[i] = m; else { this.recent.push(m); if (this.recent.length > BUFFER) this.recent.shift(); }

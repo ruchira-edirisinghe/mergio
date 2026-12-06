@@ -545,6 +545,64 @@ console.log('Recap');
   });
 }
 
+console.log('Chat filters');
+{
+  const cf = require(join(root, 'src/chatfilter.js'));
+  const roles = { broadcaster: false, mod: false, vip: false, sub: false };
+  let n = 0;
+  const chat = (text, extra = {}) => ({ id: `cf${n++}`, platform: 'youtube', type: 'chat', user: { id: 'u1', name: 'Ann', login: 'ann', roles: { ...roles } }, parts: [{ type: 'text', text }], flags: {}, ...extra });
+  test('shouting counts only long, mostly capital messages', () => {
+    assert.ok(cf.shouting('WHY IS NOBODY TALKING HERE', 70, 12));
+    assert.ok(!cf.shouting('GG', 70, 12));
+    assert.ok(!cf.shouting('Hello there friends of mine', 70, 12));
+  });
+  test('links to allowed sites (and their subdomains) are fine', () => {
+    assert.ok(!cf.badLink('watch https://www.youtube.com/watch?v=x', 'youtube.com'));
+    assert.ok(!cf.badLink('clip at clips.twitch.tv/abc', 'twitch.tv'));
+    assert.ok(cf.badLink('free coins at scam-site.xyz/claim', 'youtube.com'));
+    assert.ok(cf.badLink('go to https://evil.example/', ''));
+    assert.ok(!cf.badLink('version 1.2 is out', 'youtube.com'));
+  });
+  test('filters are off until switched on', () => {
+    settings.update({ filters: { caps: false, links: false, repeats: false, newAccounts: false } });
+    const m = chat('BUY FOLLOWERS AT CHEAP-FOLLOWS.XYZ NOW');
+    assert.equal(cf.check(m, () => {}), undefined);
+    assert.ok(!m.flags.filtered);
+  });
+  test('caps: hide, or make lower case', () => {
+    settings.update({ filters: { caps: true, capsAction: 'hide', exempt: 'vips' } });
+    const a = chat('WHY IS NOBODY TALKING HERE'); cf.check(a, () => {}); assert.equal(a.flags.filtered, 'caps');
+    settings.update({ filters: { capsAction: 'lower' } });
+    const b = chat('WHY IS NOBODY TALKING HERE'); cf.check(b, () => {}); assert.ok(!b.flags.filtered); assert.equal(b.parts[0].text, 'why is nobody talking here');
+    const vip = chat('WHY IS NOBODY TALKING HERE'); vip.user.roles.vip = true; cf.check(vip, () => {}); assert.equal(vip.parts[0].text, 'WHY IS NOBODY TALKING HERE');
+    settings.update({ filters: { caps: false, capsAction: 'hide' } });
+  });
+  test('links: marked as filtered; gifts are never filtered', () => {
+    settings.update({ filters: { links: true, linksAllow: 'youtube.com' } });
+    const a = chat('free coins at scam-site.xyz/claim'); cf.check(a, () => {}); assert.equal(a.flags.filtered, 'link');
+    const g = chat('scam-site.xyz', { type: 'gift', event: { kind: 'gift' } }); cf.check(g, () => {}); assert.ok(!g.flags.filtered);
+    settings.update({ filters: { links: false } });
+  });
+  test('repeats fold into the first message with a count', () => {
+    cf.forget();
+    settings.update({ filters: { repeats: true, repeatWindow: 30 } });
+    const shown = [];
+    const first = chat('W W W');
+    assert.equal(cf.check(first, x => shown.push(x)), undefined);
+    assert.equal(cf.check(chat('w  w w'), x => shown.push(x)), 'drop');
+    assert.equal(cf.check(chat('W W W'), x => shown.push(x)), 'drop');
+    assert.equal(first.flags.repeat, 3);
+    assert.equal(shown.length, 2);
+    assert.equal(cf.check(chat('something else'), () => {}), undefined);
+    settings.update({ filters: { repeats: false } });
+  });
+  test('filter settings stay in range', () => {
+    const s = settings.update({ filters: { capsPercent: 5, repeatWindow: 99999, exempt: 'everyone', capsAction: 'nope' } });
+    assert.equal(s.filters.capsPercent, 40); assert.equal(s.filters.repeatWindow, 600);
+    assert.equal(s.filters.exempt, 'vips'); assert.equal(s.filters.capsAction, 'hide');
+  });
+}
+
 console.log('Local server security');
 {
   const http = require('node:http');

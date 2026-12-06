@@ -222,7 +222,7 @@
   MG.refreshIf = (...ids) => { if (ids.includes(page)) MG.render(); else renderNav(); };
 
   /* ---------------- reusable settings controls ---------------- */
-  const fmt = (f, v) => (f.unit === '%' ? `${Math.round(v * 100)}%` : `${v}${f.unit || ''}`);
+  const fmt = (f, v) => (f.unit === '%' && f.max <= 1 ? `${Math.round(v * 100)}%` : `${v}${f.unit || ''}`);
   const ICON_BY_TYPE = { toggle: 'check', select: 'rows', range: 'size', number: 'hash', color: 'droplet', font: 'type', textarea: 'rows', secret: 'key' };
   MG.field = (section, f) => {
     const v = MG.st.settings[section][f.key];

@@ -30,6 +30,8 @@
     return `${ev.title || ''}${show ? ` · ${amount}` : ''}`;
   }
 
+  const FILTERED = { caps: 'Caps', link: 'Link', new: 'New account' };
+
   /** One message, laid out like the overlay: the picture in its own column, then the name line and the message. */
   function item(m) {
     const head = h('div', { class: 'fh' }, h('span', { class: 'p' }, icon(m.platform)));
@@ -42,8 +44,10 @@
       else t.append(p.text || p.name || '');
     }
     const av = h('img', { class: 'av', src: /^(https:\/\/|\/avatar\/)/.test(m.user.avatar) ? m.user.avatar : `/avatar/default/${encodeURIComponent(m.user.name)}`, alt: '', loading: 'lazy', referrerpolicy: 'no-referrer' });
-    const hidden = MG.hidden.has(m.id);
-    if (hidden) head.insertBefore(h('span', { class: 'hid-tag', text: 'Hidden' }), head.querySelector('time'));
+    if (m.flags?.repeat > 1) t.append(h('span', { class: 'rep', text: `\u00d7${m.flags.repeat}` }));
+    const hidden = MG.hidden.has(m.id) || !!m.flags?.filtered;
+    if (m.flags?.filtered) head.insertBefore(h('span', { class: 'hid-tag', title: 'Caught by a chat filter: not on the overlay', text: FILTERED[m.flags.filtered] || 'Filtered' }), head.querySelector('time'));
+    if (MG.hidden.has(m.id)) head.insertBefore(h('span', { class: 'hid-tag', text: 'Hidden' }), head.querySelector('time'));
     const isPinned = MG.live.pinned?.id === m.id;
     if (isPinned) head.insertBefore(h('span', { class: 'pin-tag' }, icon('pin'), 'Pinned'), head.querySelector('time'));
     const el = h('div', { class: `fi ${hidden ? 'hid' : ''} ${picked.has(m.id) ? 'picked' : ''}`, style: `--pc: var(--${m.platform})`, title: MG.pname(m.platform), 'data-id': m.id },

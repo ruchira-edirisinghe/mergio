@@ -235,3 +235,6 @@ body.align-right .pin-box { align-items: flex-end; }
 .visit-tag svg { width: 1em; height: 1em; }
 .visit-tag.first { background: linear-gradient(90deg, #ffd36e, #ff8a3d); color: #2a1600; }
 .visit-tag.regular { background: rgba(124,77,255,.28); color: #e4dbff; border: 1px solid rgba(160,130,255,.5); }
+/* a repeated message (chat filters): x3 */
+.rep { display: inline-block; margin-left: .4em; padding: 0 .45em; border-radius: 99px; font-size: .78em; font-weight: 800; background: rgba(255, 255, 255, .14); vertical-align: middle; }
+.rep.bump { animation: bump .45s cubic-bezier(.34, 1.56, .64, 1); }
