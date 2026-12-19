@@ -42,13 +42,13 @@
     "node": ">=20"
   },
   "dependencies": {
-    "tiktok-live-connector": "^2.5.0",
+    "tiktok-live-connector": "^2.6.0",
     "ws": "^8.23.1"
   },
   "devDependencies": {
     "esbuild": "^0.28.2",
     "postject": "^1.0.0-alpha.6",
     "rcedit": "^5.0.2",
-    "simple-icons": "^16.40.0"
+    "simple-icons": "^16.41.0"
   }
 }
